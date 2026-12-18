@@ -28,7 +28,7 @@ export function CollectionHeader({
     <header className="relative isolate -mt-16 overflow-hidden">
       <div
         className="pointer-events-none absolute inset-0 -z-10 transition-[background] duration-700"
-        style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${color} 62%, var(--surface)) 0%, color-mix(in oklab, ${color} 22%, var(--surface)) 72%, var(--surface) 100%)` }}
+        style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${color} 22%, var(--surface)) 0%, color-mix(in oklab, ${color} 6%, var(--surface)) 72%, var(--surface) 100%)` }}
         aria-hidden
       />
       <div className="px-4 pt-24 pb-6 sm:px-8 sm:pt-28">

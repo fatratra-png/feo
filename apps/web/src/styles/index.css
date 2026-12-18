@@ -1,25 +1,28 @@
+/* Hallmark v2.0.0 · restyle · theme: darkroom (by request), FEO yellow as the safelight · genre atmospheric · scope app */
+/* critique: square prints on a warm black, hairline condensed capitals for heads, Figtree for reading; the yellow lights a control, never a section */
+/* waive 7b-n/a: grounds are tinted, no pure black or white left · waive radius: circular play buttons and pills keep rounded-full, the play affordance of every music app */
 @import "tailwindcss";
 
 /*
- * FEO design system — flat, content-first layout (Spotify-like structure),
- * FEO identity: the logo's yellow as the single accent. No drop shadows.
- * Light and dark themes share the same structure.
+ * FEO design system: a darkroom. Warm print-black ground, covers set square
+ * like prints, Sofia Sans Extra Condensed capitals for heads over Figtree,
+ * the logo's yellow as the single light. Depth is lightness, never shadow.
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
 [data-theme="light"] {
-  --bg: #ebebeb;
-  --surface: #ffffff;
-  --surface-2: #f4f4f4;
-  --surface-3: #e6e6e6;
-  --fg: #121212;
-  --fg-2: #5c5c5c;
-  --fg-3: #737373;
-  --ink: #121212;
-  --line: rgb(0 0 0 / 0.08);
-  --line-strong: rgb(0 0 0 / 0.2);
+  --bg: oklch(91.5% 0.012 78);
+  --surface: oklch(95% 0.01 80);
+  --surface-2: oklch(92.5% 0.011 78);
+  --surface-3: oklch(89% 0.012 76);
+  --fg: oklch(14% 0.006 40);
+  --fg-2: oklch(38% 0.01 50);
+  --fg-3: oklch(46% 0.01 50);
+  --ink: oklch(14% 0.006 40);
+  --line: oklch(14% 0.006 40 / 0.1);
+  --line-strong: oklch(80% 0.014 70);
   --accent: #f8d02e;
   --accent-soft: #fdf1bf;
   --accent-fg: #7d5800; /* yellow is unreadable as text on white: deep ochre instead */
@@ -31,18 +34,18 @@
 }
 
 [data-theme="dark"] {
-  --bg: #000000;
-  --surface: #121212;
-  --surface-2: #1f1f1f;
-  --surface-3: #2a2a2a;
-  --fg: #ffffff;
-  --fg-2: #b3b3b3;
-  --fg-3: #8f8f8f;
-  --ink: #000000;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.2);
+  --bg: oklch(10% 0.007 55);
+  --surface: oklch(12.5% 0.008 55);
+  --surface-2: oklch(16% 0.009 55);
+  --surface-3: oklch(20.5% 0.01 55);
+  --fg: oklch(92% 0.012 78);
+  --fg-2: oklch(80% 0.012 75);
+  --fg-3: oklch(64% 0.012 65);
+  --ink: oklch(10% 0.007 55);
+  --line: oklch(92% 0.012 78 / 0.08);
+  --line-strong: oklch(29% 0.01 55);
   --accent: #f8d02e;
-  --accent-soft: #3a3110;
+  --accent-soft: oklch(26% 0.05 85);
   --accent-fg: #f8d02e;
   --on-accent: #121212;
   --danger: #ff6b5e;
@@ -69,8 +72,17 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
 
-  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed", ui-sans-serif, sans-serif;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  /* Covers, cards and panels are square, like prints. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -117,8 +129,8 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -172,8 +184,18 @@ button:disabled { cursor: not-allowed; }
   font-weight: 700;
 }
 
+/* Heads: hairline condensed capitals. Unlayered, so it beats the weight and
+   tracking utilities the pages set. */
+.font-display {
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+h1.font-display { font-weight: 200; }
+
 .wordmark {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 900;
   letter-spacing: -0.04em;
   color: var(--accent);

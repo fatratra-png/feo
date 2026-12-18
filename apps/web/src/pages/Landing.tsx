@@ -75,7 +75,7 @@ export function Landing() {
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-20 lg:grid-cols-2 lg:pt-20">
           <div className="landing-rise">
             <p className="mb-4 inline-block rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-fg">Gratuit, sur le web, Android et iPhone</p>
-            <h1 className="font-display text-6xl leading-[0.95] font-extrabold tracking-tight sm:text-7xl">Henoy ara<span className="text-accent">.</span></h1>
+            <h1 className="font-display text-7xl sm:text-9xl">Henoy ara<span className="text-accent">.</span></h1>
             <p className="mt-6 max-w-md text-lg text-fg-2">
               Toute la musique, de Madagascar et d'ailleurs, avec une IA qui compose tes playlists et garde la musique en route.
             </p>
@@ -85,7 +85,6 @@ export function Landing() {
             </div>
           </div>
           <div className="landing-rise relative [animation-delay:150ms]">
-            <div className="absolute inset-8 rounded-full bg-accent/30 blur-3xl" aria-hidden />
             <img src="/assets/landing/banner.webp" alt="FEO sur ordinateur et sur téléphone" width={1800} height={825} className="relative w-full rounded-2xl border border-line-strong" fetchPriority="high" />
           </div>
         </section>
