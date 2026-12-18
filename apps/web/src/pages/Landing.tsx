@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Logo } from '../components/ui/Logo';
 import { QrCode } from '../components/ui/QrCode';
+import { observeReveals } from '../lib/reveal';
 
 /*
  * Public pages, also rendered to static HTML at build time (vite.config.ts):
@@ -27,37 +28,26 @@ const FACTS = [
 const primary = 'inline-flex h-12 items-center bg-accent px-6 font-display text-xl text-on-accent transition-[filter] duration-150 hover:brightness-110';
 const secondary = 'inline-flex h-12 items-center border border-fg/70 px-6 font-display text-xl transition-colors duration-150 hover:border-fg hover:bg-fg/[0.06]';
 
-/** Reveals elements marked [data-reveal] as they scroll into view (hidden only once html.js is set). */
-function useReveal() {
-  useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
-    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-in')); return; }
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }, { threshold: 0.2 });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
-
 /** Inline delay for one step of an entrance sequence. */
 const at = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
 function Footer() {
   return (
-    <footer className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 border-t border-line-strong px-5 py-10 text-sm text-fg-3">
-      <Logo className="text-4xl" />
-      <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Liens légaux">
-        <a href="/privacy" className="hover:text-fg">Confidentialité</a>
-        <a href="/terms" className="hover:text-fg">Conditions d’utilisation</a>
-        <a href="mailto:nyfatratrar@gmail.com" className="hover:text-fg">Contact</a>
-      </nav>
+    <footer className="mx-auto max-w-6xl px-5 text-sm text-fg-3">
+      <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line-strong py-10">
+        <Logo className="text-4xl" />
+        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Liens légaux">
+          <a href="/privacy" className="hover:text-fg">Confidentialité</a>
+          <a href="/terms" className="hover:text-fg">Conditions d’utilisation</a>
+          <a href="mailto:nyfatratrar@gmail.com" className="hover:text-fg">Contact</a>
+        </nav>
+      </div>
     </footer>
   );
 }
 
 export function Landing() {
-  useReveal();
+  useEffect(() => observeReveals(), []);
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
