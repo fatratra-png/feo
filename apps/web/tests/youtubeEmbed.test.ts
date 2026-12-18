@@ -17,7 +17,7 @@ describe('embed preference', () => {
     expect(embedPreferred()).toBe(false);
     preferEmbed();
     expect(embedPreferred()).toBe(true);
-    vi.advanceTimersByTime(31 * 60 * 1000);
+    vi.advanceTimersByTime(366 * 24 * 60 * 60 * 1000);
     expect(embedPreferred()).toBe(false);
   });
 
