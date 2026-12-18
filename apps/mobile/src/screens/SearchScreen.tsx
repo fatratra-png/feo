@@ -69,7 +69,7 @@ export function SearchScreen({ route, navigation }: any) {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 8 }}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
-        <T size={28} style={font.display} accessibilityRole="header">Rechercher</T>
+        <T size={40} style={font.display} accessibilityRole="header">Rechercher</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: c.surface, borderRadius: radius.md, paddingLeft: 12, height: 48, borderWidth: ai ? 1.5 : 0, borderColor: c.accentFg }}>
           <Ionicons name={ai ? 'sparkles' : 'search'} size={18} color={ai ? c.accentFg : c.fg2} />
           <TextInput
@@ -111,7 +111,7 @@ export function SearchScreen({ route, navigation }: any) {
                   style={{ width: '48%', flexGrow: 1, height: 96, borderRadius: radius.md, backgroundColor: g.colors, padding: 14, overflow: 'hidden' }}
                 >
                   <T size={18} weight="800" style={{ color: '#fff' }}>{g.label}</T>
-                  <View style={{ position: 'absolute', right: -14, bottom: -14, width: 64, height: 64, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.18)', transform: [{ rotate: '20deg' }] }} />
+                  <View style={{ position: 'absolute', right: -14, bottom: -14, width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.18)', transform: [{ rotate: '20deg' }] }} />
                 </Press>
               ))}
             </View>
@@ -133,7 +133,7 @@ export function SearchScreen({ route, navigation }: any) {
               </View>
             ) : smart.data.interpretation ? (
               <View style={{ padding: 12, borderRadius: radius.md, backgroundColor: c.overlay, marginBottom: 12, gap: 4 }}>
-                <T tone="accentFg" size={11} weight="800" style={{ textTransform: 'uppercase' }}>Ce que l'IA a compris</T>
+                <T tone="accentFg" size={13} weight="700">Ce que l’IA a compris</T>
                 <T size={14}>{smart.data.interpretation}</T>
               </View>
             ) : null)}

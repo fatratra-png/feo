@@ -42,7 +42,7 @@ export function LibraryScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>
-        <T size={28} style={font.display} accessibilityRole="header">Bibliothèque</T>
+        <T size={40} style={font.display} accessibilityRole="header">Bibliothèque</T>
         <View style={{ flexDirection: 'row' }}>
           <IconButton icon="sparkles-outline" label="Créer avec l'IA" onPress={() => navigation.navigate('Create')} />
           <IconButton icon="add" size={28} label="Nouvelle playlist" onPress={() => setCreating(true)} />
@@ -72,7 +72,7 @@ export function LibraryScreen({ navigation }: any) {
               />
             ))}
             {playlists?.length === 0 && (
-              <View style={{ marginTop: 20, padding: 16, borderRadius: 12, backgroundColor: c.overlay, gap: 8 }}>
+              <View style={{ marginTop: 20, padding: 16, backgroundColor: c.overlay, gap: 8 }}>
                 <T size={15} weight="700">Crée ta première playlist</T>
                 <T tone="fg2" size={13}>Ou décris une ambiance et laisse l'IA la composer.</T>
                 <Press onPress={() => navigation.navigate('Create')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>

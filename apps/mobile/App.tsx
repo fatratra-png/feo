@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -31,6 +32,8 @@ function Root() {
 }
 
 export default function App() {
+  // Bundled, so it loads in a frame; on failure the heads fall back to the system face.
+  const [fontsLoaded, fontError] = useFonts({ SofiaSansExtraCondensed: require('./assets/fonts/SofiaSansExtraCondensed-Regular.ttf') });
   useEffect(() => {
     void useAuthStore.getState().init();
     void hydratePlayerSettings();
@@ -41,6 +44,7 @@ export default function App() {
     });
   }, []);
 
+  if (!fontsLoaded && !fontError) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>

@@ -39,7 +39,7 @@ function Progress() {
 }
 
 export function CreateScreen({ route }: any) {
-  const { c, name } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [prompt, setPrompt] = useState('');
   const [count, setCount] = useState(20);
@@ -71,12 +71,8 @@ export function CreateScreen({ route }: any) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
-      <LinearGradient colors={[name === 'dark' ? '#4a3d0c' : '#fbe58a', c.bg]} style={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="sparkles" size={14} color={c.accentFg} />
-          <T size={12} weight="800" tone="accentFg" style={{ textTransform: 'uppercase' }}>Studio IA</T>
-        </View>
-        <T size={28} style={[font.display, { marginTop: 8 }]} accessibilityRole="header">Décris un moment, l'IA en fait une playlist.</T>
+      <LinearGradient colors={[c.surface2, c.bg]} style={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 16 }}>
+        <T size={40} style={font.display} accessibilityRole="header">Décris un moment, l'IA en fait une playlist.</T>
 
         <View style={{ marginTop: 18, backgroundColor: c.surface, borderRadius: radius.lg, padding: 12, gap: 12 }}>
           <TextInput
@@ -122,9 +118,9 @@ export function CreateScreen({ route }: any) {
             <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-end' }}>
               <Mosaic ids={result.songs.slice(0, 4).map((s) => s.id)} size={112} />
               <View style={{ flex: 1 }}>
-                <T size={11} weight="800" tone="accentFg" style={{ textTransform: 'uppercase' }}>{result.model === 'fallback' ? 'Sélection' : 'Proposition de l’IA'}</T>
+                <T size={13} weight="700" tone="accentFg">{result.model === 'fallback' ? 'Sélection' : 'Proposition de l’IA'}</T>
                 <T size={22} style={[font.title, { marginTop: 4 }]}>{result.name}</T>
-                <T tone="fg2" size={12} style={{ marginTop: 4 }}>{result.songs.length} titres · {formatTotal(result.songs.reduce((n, s) => n + s.duration, 0))}</T>
+                <T tone="fg2" size={12} style={{ marginTop: 4 }}>{result.songs.length} titres, {formatTotal(result.songs.reduce((n, s) => n + s.duration, 0))}</T>
               </View>
             </View>
             {result.description ? <T tone="fg2" size={13} style={{ marginTop: 10 }}>{result.description}</T> : null}

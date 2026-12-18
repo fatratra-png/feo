@@ -1,20 +1,21 @@
 /**
- * Same design tokens as the web app (apps/web/src/styles/index.css):
- * flat, content-first, FEO yellow as the single accent.
+ * Same design tokens as the web app (apps/web/src/styles/index.css), converted
+ * from OKLCH: a darkroom. Warm print-black ground, fibre-paper light theme,
+ * square covers, FEO yellow as the single light.
  */
 export const palettes = {
   light: {
-    bg: '#ebebeb',
-    surface: '#ffffff',
-    surface2: '#f4f4f4',
-    surface3: '#e6e6e6',
-    fg: '#121212',
-    fg2: '#5c5c5c',
-    fg3: '#737373',
-    line: 'rgba(0,0,0,0.08)',
-    lineStrong: 'rgba(0,0,0,0.2)',
-    overlay: 'rgba(0,0,0,0.06)',
-    overlayStrong: 'rgba(0,0,0,0.12)',
+    bg: '#e7e2da',
+    surface: '#f2eee7',
+    surface2: '#eae5de',
+    surface3: '#dfdad2',
+    fg: '#0b0807',
+    fg2: '#47413e',
+    fg3: '#5d5753',
+    line: 'rgba(11,8,7,0.1)',
+    lineStrong: '#c4bcb4',
+    overlay: 'rgba(11,8,7,0.06)',
+    overlayStrong: 'rgba(11,8,7,0.12)',
     accent: '#f8d02e',
     accentFg: '#7d5800',
     onAccent: '#121212',
@@ -22,17 +23,17 @@ export const palettes = {
     scrim: 'rgba(0,0,0,0.45)',
   },
   dark: {
-    bg: '#000000',
-    surface: '#121212',
-    surface2: '#1f1f1f',
-    surface3: '#2a2a2a',
-    fg: '#ffffff',
-    fg2: '#b3b3b3',
-    fg3: '#8f8f8f',
-    line: 'rgba(255,255,255,0.08)',
-    lineStrong: 'rgba(255,255,255,0.2)',
-    overlay: 'rgba(255,255,255,0.07)',
-    overlayStrong: 'rgba(255,255,255,0.13)',
+    bg: '#050302',
+    surface: '#090604',
+    surface2: '#100c0a',
+    surface3: '#1b1613',
+    fg: '#e9e4dc',
+    fg2: '#c2bdb5',
+    fg3: '#918b85',
+    line: 'rgba(233,228,220,0.08)',
+    lineStrong: '#2f2a27',
+    overlay: 'rgba(233,228,220,0.07)',
+    overlayStrong: 'rgba(233,228,220,0.13)',
     accent: '#f8d02e',
     accentFg: '#f8d02e',
     onAccent: '#121212',
@@ -44,12 +45,15 @@ export const palettes = {
 export type Palette = typeof palettes.light;
 export type ThemeName = keyof typeof palettes;
 
-export const radius = { sm: 4, md: 8, lg: 12, xl: 16, full: 999 };
+/** Covers, cards and panels are square, like prints; `full` stays for round play buttons. */
+export const radius = { sm: 0, md: 0, lg: 0, xl: 0, full: 999 };
 export const space = (n: number) => n * 4;
 
 export const font = {
-  /** System fonts keep the app light; weights carry the hierarchy. */
-  display: { fontWeight: '900' as const, letterSpacing: -0.8 },
+  /** Heads: condensed capitals (loaded in App.tsx); everything else stays in the system face. */
+  display: { fontFamily: 'SofiaSansExtraCondensed', fontWeight: '400' as const, textTransform: 'uppercase' as const, letterSpacing: 0 },
+  /** The wordmark keeps its heavy system weight. */
+  logo: { fontWeight: '900' as const, letterSpacing: -0.8 },
   title: { fontWeight: '800' as const, letterSpacing: -0.4 },
   bold: { fontWeight: '700' as const },
   semibold: { fontWeight: '600' as const },

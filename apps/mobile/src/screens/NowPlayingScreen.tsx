@@ -32,7 +32,7 @@ function Queue() {
         </View>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <T size={12} weight="800" tone="fg2" style={{ textTransform: 'uppercase' }}>À suivre · {upcoming.length}</T>
+        <T size={13} weight="700" tone="fg2">À suivre ({upcoming.length})</T>
         {upcoming.length > 0 && <Press onPress={clearUpcoming}><T size={13} weight="700" tone="fg2">Vider</T></Press>}
       </View>
       {upcoming.map((item, k) => {
@@ -98,7 +98,7 @@ function Content({ navigation }: any) {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="chevron-down" size={28} color={c.fg} label="Réduire le lecteur" onPress={() => navigation.goBack()} />
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <T size={11} weight="700" tone="fg2" style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>En lecture depuis</T>
+            <T size={12} weight="600" tone="fg2">En lecture depuis</T>
             <T numberOfLines={1} size={13} weight="700">{context?.label ?? 'Ta sélection'}</T>
           </View>
           <IconButton icon={tab === 'queue' ? 'disc-outline' : 'list'} size={24} color={c.fg} label={tab === 'queue' ? 'Voir le titre' : "File d'attente"} onPress={() => setTab(tab === 'queue' ? 'song' : 'queue')} />
