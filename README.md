@@ -1,23 +1,12 @@
 <div align="center">
 
-<img src="./docs/readme/logo.png" alt="FEO" width="420" />
+<img src="./docs/readme/logo.png" alt="FEO" width="360" />
 
-### Henoy ara.
+# Henoy ara.
 
-**A music player built on the YouTube catalogue, with an AI that keeps the music going.**<br />
-Endless radio · playlists from a sentence · mixes that learn your taste · web and mobile.
+**A free music player for Madagascar and everywhere else, built on YouTube's catalogue,<br />with an AI that composes playlists and never lets the music stop.**
 
-<br />
-
-[![React](https://img.shields.io/badge/React-19-f8d02e?style=for-the-badge&logo=react&logoColor=black&labelColor=121212)](https://react.dev)
-[![Expo](https://img.shields.io/badge/Expo-SDK_58-f8d02e?style=for-the-badge&logo=expo&logoColor=white&labelColor=121212)](https://expo.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-f8d02e?style=for-the-badge&logo=typescript&logoColor=white&labelColor=121212)](https://www.typescriptlang.org)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-f8d02e?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=121212)](https://neon.tech)
-<br />
-[![AI](https://img.shields.io/badge/AI-OpenRouter-121212?style=for-the-badge&logo=openrouter&logoColor=black&labelColor=f8d02e)](#the-ai-never-leaves-you-in-silence)
-[![Songs only](https://img.shields.io/badge/films_%26_compilations-filtered_out-121212?style=for-the-badge&labelColor=f8d02e)](#what-it-does)
-[![Themes](https://img.shields.io/badge/themes-light_%26_dark-121212?style=for-the-badge&labelColor=f8d02e)](#light-and-dark)
-[![Platforms](https://img.shields.io/badge/web_·_iOS_·_Android-one_backend-121212?style=for-the-badge&labelColor=f8d02e)](#on-your-phone)
+[Open the web app](https://feo-swart.vercel.app) &nbsp;&nbsp;&nbsp; [Install on Android](https://github.com/fatratra-png/feo/releases/latest/download/feo.apk) &nbsp;&nbsp;&nbsp; [Run it locally](#getting-started)
 
 <br />
 
@@ -25,142 +14,78 @@ Endless radio · playlists from a sentence · mixes that learn your taste · web
 
 </div>
 
-<br />
-
 ---
-
-<div align="center">
 
 ## What it does
 
-</div>
-
-<table align="center">
-  <tr>
-    <td align="center" width="33%">
-      <h3>Endless radio</h3>
-      <sub>When the queue runs low, the AI picks what comes next, with at most two songs per artist. If the AI is unavailable, a YouTube mix takes over without a pause.</sub>
-    </td>
-    <td align="center" width="33%">
-      <h3>Playlist from a sentence</h3>
-      <sub>Describe a moment, such as <i>"a night with friends in Tana, salegy and afro, building up"</i>, and get a playlist of 10, 20 or 30 songs you can play and save.</sub>
-    </td>
-    <td align="center" width="33%">
-      <h3>Search by description</h3>
-      <sub>Type <i>"the 2010 World Cup song that goes waka waka"</i>. The AI works out the song, and FEO finds the best matching video.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <h3>Mixes made for you</h3>
-      <sub>The home page builds mixes from what you finish, skip and like, and refreshes them in the background.</sub>
-    </td>
-    <td align="center">
-      <h3>Songs, not videos</h3>
-      <sub>Films, radio dramas, TV sketches, full albums, concerts, shorts and hour-long compilations are filtered out.</sub>
-    </td>
-    <td align="center">
-      <h3>Your library</h3>
-      <sub>Likes, editable playlists, listening history, a full-screen player with its queue, and keyboard shortcuts.</sub>
-    </td>
-  </tr>
-</table>
+| | |
+| --- | --- |
+| **Endless radio** | When the queue runs low, the AI picks what comes next from real YouTube mixes around your songs, with at most two songs per artist. If the AI is down, the mix itself takes over without a pause. |
+| **A playlist from a sentence** | *"A night with friends in Tana, salegy and afro, building up."* The AI plans the genres, FEO gathers real songs for each, and the AI picks and orders 10, 20 or 30 of them. |
+| **Search by description** | *"The 2010 World Cup song that goes waka waka."* The AI works out the song; FEO finds the best matching video. |
+| **Mixes made for you** | The home page builds four mixes from what you finish, skip and like, and refreshes them in the background. |
+| **Songs, not videos** | Films, radio dramas, sketches, full albums, concerts, shorts and hour-long compilations are filtered out. Titles and artists are cleaned of "official video", "lyrics", "ft." and friends. |
+| **Your library** | Likes, editable playlists, history, a full-screen player with its queue, keyboard shortcuts, light and dark themes. |
 
 ---
 
-<div align="center">
+## The look: a darkroom
 
-## A tour
+FEO's interface is designed like a print room with the lights off.
 
-</div>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/readme/search-playing.webp" alt="Search results with the player running" />
-      <p align="center"><b>Search</b><br /><sub>A top result, songs and more results. Switch to <b>Ask the AI</b> to search by description.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/readme/create-empty.webp" alt="AI studio" />
-      <p align="center"><b>AI studio</b><br /><sub>Describe a moment, pick a length, or start from a suggestion.</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/readme/nowplaying.webp" alt="Full-screen player with the queue" />
-      <p align="center"><b>Now playing</b><br /><sub>Full-screen player with the queue next to it. The radio adds songs as you listen.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/readme/mix.webp" alt="Gasy Vibes mix" />
-      <p align="center"><b>Mixes</b><br /><sub>Each mix's header colour comes from its cover art. Play it, shuffle it or save it as a playlist.</sub></p>
-    </td>
-  </tr>
-</table>
-
----
+- **A warm print-black ground**, never flat screen black, with tinted greys; the light theme is warm fibre paper.
+- **Covers set square, like prints**, on hairline rules. Round shapes are kept for what you press to play.
+- **Sofia Sans Extra Condensed** capitals for headings over **Figtree** for reading.
+- **The logo's yellow is the only light**: it marks what you can press, never a whole section. On paper it turns deep ochre for text, so it stays readable.
+- **One entrance, then stillness.** The landing's headline rises out of its lines and the hero image develops like a print. Inside the app, motion only confirms what you did. With *reduce motion* on, all of it is off.
 
 <div align="center">
-
-## On your phone
-
 <img src="./docs/readme/mobile.webp" alt="FEO on mobile: search, now playing, AI studio" width="88%" />
-
-<sub>The web app works on phones, and the <b>Expo</b> app runs natively on iOS and Android.<br />
-Both use the same design tokens, the same player logic and the same API. On mobile, playback continues in the background and on the lock screen.</sub>
-
+<br />
+<sub>The web app works on phones, and the Expo app runs natively on Android and iOS with background and lock-screen playback.<br />Screenshots predate the darkroom redesign.</sub>
 </div>
 
 ---
 
-<div align="center">
+## The AI only picks real songs
 
-## Light and dark
-
-<img src="./docs/readme/themes.webp" alt="Light and dark themes side by side" width="88%" />
-
-<sub>The logo's yellow is the only accent colour. On a light background it becomes a deep ochre for text, so it stays readable.<br />
-FEO follows the system theme until you choose one.</sub>
-
-</div>
-
----
-
-## The AI never leaves you in silence
-
-Free AI models are slow, rate-limited and sometimes down. FEO is built to keep playing anyway:
+Free models invent songs. FEO never lets them: it gathers real candidates first, numbers them, and asks the model to **pick numbers**.
 
 ```
-  your request
-       │
-       ▼
-  ┌─────────────────────────────────────────────────────────────┐
-  │  model chain, sorted by measured latency (EWMA)             │
-  │  AI_MODEL_FAST ─► AI_MODEL ─► AI_MODEL_ALT ─► AI_FALLBACK   │
-  └─────────────────────────────────────────────────────────────┘
-       │ every model failed, timed out or hit its quota
-       ▼
-  non-AI fallback, returned instantly
-       radio      → YouTube mix of the current song
-       playlist   → selection from a YouTube search
-       search     → regular search
+  "salegy pour une soirée"
+          │
+          ▼
+  1. plan      the model names genres, search queries and seed songs
+  2. gather    YouTube searches per genre + mixes around the seeds  →  up to 70 real songs
+  3. pick      the model returns numbers from that list, in order
+  4. balance   genres evened out, gaps filled from the pool, artists interleaved
+```
+
+Models answer through a chain sorted by measured latency, and anything that fails falls back to a non-AI result at once:
+
+```
+  AI_MODEL_FAST ─► AI_MODEL ─► AI_MODEL_ALT ─► AI_FALLBACK_MODEL
+        │ all failed, timed out or out of quota
+        ▼
+  radio → the YouTube mix     playlist → the gathered pool     search → a regular search
 ```
 
 | Choice | Why |
 | --- | --- |
-| **Latency-aware routing** | Each model's real response time is tracked and the fastest one is tried first |
-| **Reasoning turned off** | With reasoning on, some models took about 90 s. Without it, they answer in 7 to 15 s |
-| **Instant fallbacks** | Free OpenRouter models allow **50 requests per day** without credits. Past that, the AI pauses until the daily reset and every feature falls back to a non-AI result |
-| **AI is optional** | Leave `LLM_API_KEY` empty and the app runs fully on the fallbacks |
+| **Picks, not names** | A model naming songs got 5 of 15 right on niche genres; picking from real candidates gets 15 of 15. |
+| **Latency-aware routing** | Each model's real response time is tracked and the fastest is tried first. |
+| **Reasoning off where possible** | Answers in seconds instead of a minute. Models that refuse to run without reasoning are retried with a low reasoning budget. |
+| **Free models only** | OpenRouter's free tier allows 50 requests a day without credits; past that, the AI rests until the reset and every feature keeps working on its fallback. |
+| **AI is optional** | Leave `LLM_API_KEY` empty and the app runs on the fallbacks alone. |
 
 ---
 
-## Built to survive YouTube
+## Fast, despite YouTube
 
-- **yt-dlp runs asynchronously** and its results are cached, so the home page never waits on a YouTube search.
-- **The audio proxy supports HTTP Range requests and serves audio in slices**, and it resumes slices that were interrupted. Seeking stays instant and long songs don't cut out.
-- **Anti-bot back-off:** when YouTube asks for a challenge, the API pauses yt-dlp for 3 minutes and returns `503 YOUTUBE_BLOCKED` instead of failing silently. Adding cookies makes these challenges much rarer.
-- **Fast fallback when YouTube refuses anyway:** a failed resolution pauses the audio proxy for 90 seconds and shows up in `/api/health`, so clients switch to the YouTube embed at once instead of waiting out two yt-dlp attempts.
-- **Gzip JSON**, **one SQL statement per playlist write**, **prefetched pages and split vendor chunks** keep everything fast.
+- **Search and mixes over plain HTTP** (YouTube's InnerTube API): one to two seconds for most searches, with yt-dlp kept as a fallback.
+- **Stream URLs are remembered** in the database for their lifetime, so a song played before starts in milliseconds even after a restart, and the first songs of a search are resolved before you press play.
+- **The audio proxy serves Range requests in slices** and resumes interrupted ones: seeking is instant and long songs never cut out.
+- **When YouTube asks for a bot check**, yt-dlp pauses for 3 minutes and the API returns `503 YOUTUBE_BLOCKED`; clients switch to the YouTube embed at once.
 
 ---
 
@@ -248,7 +173,7 @@ The web app only needs `VITE_API_URL` at build time. It must not contain any sec
 | <kbd>←</kbd> <kbd>→</kbd> | Seek 5 s | <kbd>S</kbd> | Shuffle |
 | <kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Previous / next song | <kbd>L</kbd> | Repeat mode |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Volume | <kbd>/</kbd> | Search |
-| <kbd>Esc</kbd> | Close the full-screen player | | |
+| <kbd>Esc</kbd> | Close the full-screen player | <kbd>Ctrl</kbd> + <kbd>K</kbd> | Search |
 
 ---
 
@@ -276,8 +201,9 @@ feo/
 │   │   └── src/
 │   │       ├── routes.ts           every endpoint, including the sliced, Range-aware audio proxy
 │   │       ├── services/
-│   │       │   ├── youtube.ts      async yt-dlp, caches, songs-only filter, best match
-│   │       │   ├── ai.ts           radio, prompt playlists, smart search, home mixes
+│   │       │   ├── innertube.ts    YouTube search and mixes over plain HTTP
+│   │       │   ├── youtube.ts      songs-only filter, stream URLs (yt-dlp), caches, best match
+│   │       │   ├── ai.ts           radio, prompt playlists, smart search, home mixes, all picked from real songs
 │   │       │   ├── llm.ts          model chain with latency-based routing
 │   │       │   ├── library.ts      likes, plays, taste profile
 │   │       │   ├── playlists.ts    playlist CRUD
@@ -302,36 +228,16 @@ npm --prefix apps/web run test:watch
 npm --prefix apps/backend run typecheck
 ```
 
-The backend tests cover JSON extraction from model output, latency-based model ordering, best-match selection
-(which rejects covers and compilations), artist diversity and Range parsing. The web tests cover the player store.
+The backend tests cover title and artist clean-up, JSON extraction from model output, latency-based model ordering,
+the AI's picks from numbered candidates, best-match selection (which rejects covers and compilations), artist diversity
+and Range parsing. The web tests cover the player store and the embed fallback. End-to-end tests run in Cypress.
 See [`TESTING.md`](TESTING.md).
 
 ---
 
 <div align="center">
 
-## Built with
-
-<img src="https://cdn.simpleicons.org/react/f8d02e" width="32" height="32" alt="React" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/expo/f8d02e" width="32" height="32" alt="Expo" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/typescript/f8d02e" width="32" height="32" alt="TypeScript" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/vite/f8d02e" width="32" height="32" alt="Vite" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/tailwindcss/f8d02e" width="32" height="32" alt="Tailwind CSS" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/reactquery/f8d02e" width="32" height="32" alt="TanStack Query" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/express/f8d02e" width="32" height="32" alt="Express" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/postgresql/f8d02e" width="32" height="32" alt="PostgreSQL" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/zod/f8d02e" width="32" height="32" alt="Zod" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/youtube/f8d02e" width="32" height="32" alt="YouTube" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/vitest/f8d02e" width="32" height="32" alt="Vitest" />&nbsp;&nbsp;&nbsp;
-<img src="https://cdn.simpleicons.org/docker/f8d02e" width="32" height="32" alt="Docker" />
-
-<sub>Zustand · React Navigation · expo-audio · yt-dlp · OpenRouter · lucide · Mocha · Chai</sub>
-
-<br /><br />
-
----
-
-<img src="./docs/readme/logo.png" alt="" width="160" />
+<img src="./docs/readme/logo.png" alt="" width="140" />
 
 <sub><b>Henoy ara.</b> Press play, the AI keeps the music going.</sub>
 
