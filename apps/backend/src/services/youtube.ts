@@ -133,16 +133,26 @@ export const youtube = {
       const want = Math.ceil(limit * 1.6);
       // One InnerTube page (~20 videos, ~1 s) is enough once it holds 15 songs; a second costs ~2 s more.
       const songsIn = (found: RawVideo[]) => found.filter((v) => toSong(fromInnertube(v), true, query)).length;
-      const enough = (found: RawVideo[]) => found.length >= want || songsIn(found) >= Math.min(limit, PAGE_SONGS);
-      let raw: RawEntry[];
+      const enough = (found: RawVideo[]) => {
+        const n = songsIn(found);
+        // A page of compilations predicts another one: skip to the "official audio" retry below.
+        return found.length >= want || n >= Math.min(limit, PAGE_SONGS) || (found.length >= 10 && n < 3);
+      };
+      const songsOf = (raw: RawEntry[]) => raw.map((r) => toSong(r, true, query)).filter((s): s is Song => !!s);
+      let songs: Song[];
       try {
-        raw = (await innertube.search(query, want, enough)).map(fromInnertube);
+        const raw = (await innertube.search(query, want, enough)).map(fromInnertube);
         if (!raw.length) throw new Error('no results');
+        songs = songsOf(raw);
+        // Genre/mood queries ("rnb soul hits") mostly return hour-long compilations: ask for tracks.
+        if (songs.length < Math.min(limit, 5) && !/official|audio/i.test(query)) {
+          songs.push(...songsOf((await innertube.search(`${query} official audio`, want, enough).catch(() => [])).map(fromInnertube)));
+        }
       } catch (err) {
         console.warn('[youtube] innertube search failed, using yt-dlp:', (err as Error).message);
-        raw = parseLines(await ytdlp(['--dump-json', '--flat-playlist', `ytsearch${want}:${query}`]));
+        songs = songsOf(parseLines(await ytdlp(['--dump-json', '--flat-playlist', `ytsearch${want}:${query}`])));
       }
-      return dedupe(raw.map((r) => toSong(r, true, query)).filter((s): s is Song => !!s)).slice(0, limit);
+      return dedupe(songs).slice(0, limit);
     });
   },
 

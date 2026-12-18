@@ -143,6 +143,16 @@ describe('youtube service on top of InnerTube', () => {
     expect(fake.calls).to.have.length(1);
   });
 
+  it('search retries with "official audio" when a genre query returns compilations', async () => {
+    const comps = 'abcdefghijkl'.split('').map((c) => videoRenderer(c.repeat(11), `Best Soul Mix ${c}`, 'Mix Channel', '1:30:00'));
+    fake = fakeYouTube((call) => call.body.query?.endsWith('official audio')
+      ? searchPage([videoRenderer('zzzzzzzzzzz', 'Jaheim - Put That Woman First (Official Audio)', 'Jaheim', '4:09')])
+      : searchPage(comps, 'TOKEN-2'));
+    const songs = await youtube.search('unit-test soul hits', 20);
+    expect(songs.map((s) => s.artist)).to.deep.equal(['Jaheim']);
+    expect(fake.calls.map((c) => c.body.query ?? 'page 2')).to.deep.equal(['unit-test soul hits', 'unit-test soul hits official audio']);
+  });
+
   it('mix leaves out the seed video', async () => {
     fake = fakeYouTube(() => mixPage([
       panelVideo('ddddddddddd', 'Seed - Song', 'Seed', '3:00'),

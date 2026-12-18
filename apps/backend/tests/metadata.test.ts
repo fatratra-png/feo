@@ -36,6 +36,26 @@ const CASES: [title: string, channel: string, hint: string | undefined, artist: 
   ['Rim-Ka - GLITA (Official Video Music)', 'Rim-ka', undefined, 'Rim-Ka', 'Glita'],
   ['Vololona Lyrics', 'Mahaleo official', undefined, 'Mahaleo', 'Vololona'],
   ['Hody amin i ramalala - Rossy (lyrics)', "Doom's harmony", 'Rossy', 'Rossy', 'Hody amin i ramalala'],
+  // "ft. X" stops before a bracket: it used to give "The Weeknd, Daft Punk (Official Video".
+  ['The Weeknd - I Feel It Coming ft. Daft Punk (Official Video)', 'The Weeknd', 'the weeknd', 'The Weeknd, Daft Punk', 'I Feel It Coming'],
+  // A long artist list on the left is still the artist side.
+  ['Metro Boomin, The Weeknd, 21 Savage - Creepin', 'LatinHype', 'the weeknd', 'Metro Boomin, The Weeknd, 21 Savage', 'Creepin'],
+  ['Swedish House Mafia ft. The Weeknd - Moth To A Flame (Lyrics)', 'TrendingTracks', 'the weeknd', 'Swedish House Mafia, The Weeknd', 'Moth To A Flame'],
+  ['Wawa Salegy Ft. Bacoili - Sabina - clip officiel', 'Wawa Salegy', undefined, 'Wawa Salegy, Bacoili', 'Sabina'],
+  // "Live @ venue" on the artist side.
+  ['IANAO - Mahaleo Live @Olympia', 'Mahaleo official ', 'mahaleo', 'Mahaleo', 'Ianao (Live)'],
+  // "•" separates like a dash.
+  ['Mahaleo • Ditra | TVM 1982', 'Claire Gutridge', 'mahaleo', 'Mahaleo', 'Ditra'],
+  // The searched artist closes a title without separator.
+  ['Ny Lasantsika. Mahaleo', 'MsNalno', 'mahaleo', 'Mahaleo', 'Ny Lasantsika'],
+  // A trailing " - audio" is upload noise.
+  ['Wawa Salegy - Générique Volume 7 - audio', 'Wawa Salegy', 'wawa salegy', 'Wawa Salegy', 'Générique Volume 7'],
+  // The searched artist glued to the title by a dash, file names, trailing "Paroles".
+  ['Ninie Doniah-Boanalahy', 'Hakami Azida', 'ninie doniah', 'Ninie Doniah', 'Boanalahy'],
+  ['Ninie Doniah - Sarotro.m4v', 'fan', undefined, 'Ninie Doniah', 'Sarotro'],
+  ['Jaojoby - E TIAKO Paroles', 'fan', 'jaojoby', 'Jaojoby', 'E Tiako'],
+  // A genre search never picks the artist side: "amapiano" is the song title here.
+  ['Asake, Olamide - Amapiano', 'Asake Music', 'afrobeats amapiano hits', 'Asake, Olamide', 'Amapiano'],
 ];
 
 describe('extractMetadata on real uploads', () => {

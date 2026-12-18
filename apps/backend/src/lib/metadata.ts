@@ -19,18 +19,24 @@ const NOISE = [
   // Malagasy uploads: "Nouveauté Clip Gasy 2012", "NEW GASY", "[ CLIP GASY ]"
   /\b(?:nouveaut[ée]s?|new)\s*(?:clip\s*)?gasy(?:\s*\d{4})?\b/gi,
   /\bclip\s*gasy(?:\s*\d{4})?\b/gi,
-  // "Vololona Lyrics", "… tononkira" (Malagasy for lyrics): only at the end, "Paroles" can be a title.
-  /\s(?:lyrics?|tononkira)\s*$/gi,
+  // "Vololona Lyrics", "… tononkira" (Malagasy for lyrics): only after another word, "Paroles" can be a title.
+  /\s(?:lyrics?|tononkira|paroles)\s*$/gi,
+  /\.(?:m4v|mp4|mp3|avi|wmv|flv|mkv)\s*$/gi,
+  // "Générique Volume 7 - audio"
+  /[-–—]\s*audio\s*$/gi,
 ];
 
 /** Everything after these is channel promotion: "Song | PREMIUM MUSIC", "Song // Nouveauté 2012". */
 const cutTrailers = (s: string) => s.replace(/\s*\|.*$/, '').replace(/\s*\/\/.*$/, '');
 
 /** "A - B" with spaces on at least one side of the dash, so "Rim-Ka" stays one name. */
-const DASH = /^\s*(.+?)(?:\s+[—–\-~]+\s*|\s*[—–\-~]+\s+)(.+?)\s*$/;
+const DASH = /^\s*(.+?)(?:\s+[—–\-~•·]+\s*|\s*[—–\-~•·]+\s+)(.+?)\s*$/;
 const BY = /^(.+?)\s+by\s+(.+?)$/i;
 /** "ft. X" up to a wide gap, a dash or a closing bracket. Run on raw text (it needs the double spaces). */
-const FEAT = /\s*[([]?\b(?:feat\.?|ft\.?)\s+(.+?)(?=\s{2,}|\s[—–-]\s|[)\]]|$)[)\]]?/i;
+const FEAT = /\s*[([]?\b(?:feat\.?|ft\.?)\s+(.+?)(?=\s{2,}|\s[—–-]\s|\s*[([)\]]|$)[)\]]?/i;
+/** Several names ("A, B", "A & B", "A ft. B", "A x B"): that side of the dash is the artist. */
+const ARTIST_LIST = /,|&|\s(?:x|feat\.?|ft\.?|and)\s/i;
+const FEAT_WORD = /\s+(?:feat\.?|ft\.?)\s+/gi;
 const WITH = /\s*\(with\s+([^)]+)\)/i;
 const LIVE = /\s+live(?:\s*@.*)?$/i;
 
@@ -42,7 +48,7 @@ function clean(raw: string): string {
   s = s.replace(/[()[\]]/g, ' ');
   s = NOISE.reduce((t, p) => t.replace(p, ' '), s);
   s = s.replace(/\s+/g, ' ').trim();
-  s = s.replace(/^[-–—~:\s]+|[-–—~:\s]+$/g, '').trim();
+  s = s.replace(/^[-–—~:#*\s]+|[-–—~:#*\s]+$/g, '').trim();
   return s || raw.trim();
 }
 
@@ -115,9 +121,9 @@ export function extractMetadata(rawTitle: string, channelName: string, hint?: st
   const hintWords = hint ? norm(hint).split(' ').filter(Boolean) : [];
   // A genre search ("tsapiky", "salegy 2025") names no artist.
   const hintIsName = hintWords.length > 0 && !hintWords.some((w) => GENRE_WORDS.has(w) || /^\d+$/.test(w));
-  const leading = hintIsName
-    ? raw.match(new RegExp(`^\\s*(${hintWords.map(escapeRe).join('\\s+')})\\s+(.+)$`, 'i'))
-    : null;
+  const hintRe = hintWords.map(escapeRe).join('\\s+');
+  const leading = hintIsName ? raw.match(new RegExp(`^\\s*(${hintRe})(?:\\s+|\\s*[-–—:]\\s*)(.+)$`, 'i')) : null;
+  const trailing = hintIsName ? raw.match(new RegExp(`^(.+?)[\\s.,]+(${hintRe})\\s*$`, 'i')) : null;
 
   if (dash) {
     const [left, right] = [dash[1].trim(), dash[2].trim()];
@@ -125,14 +131,14 @@ export function extractMetadata(rawTitle: string, channelName: string, hint?: st
     const ch = channel.toLowerCase();
     const leftHasChannel = ch.includes(leftClean.toLowerCase()) || leftClean.toLowerCase().includes(ch) || ch.includes(leftClean.toLowerCase().split(' ')[0]);
     const rightHasChannel = ch.includes(rightClean.toLowerCase()) || rightClean.toLowerCase().includes(ch);
-    const leftHint = matchesHint(leftClean, hint), rightHint = matchesHint(rightClean, hint);
+    const leftHint = hintIsName && matchesHint(leftClean, hint), rightHint = hintIsName && matchesHint(rightClean, hint);
 
     let artistIsLeft: boolean;
     if (rightHint && !leftHint) artistIsLeft = false;
     else if (leftHint && !rightHint) artistIsLeft = true;
     else if (leftHasChannel) artistIsLeft = true;
     else if (rightHasChannel) artistIsLeft = false;
-    else artistIsLeft = !(leftClean.length >= 30 && rightClean.length < 30);
+    else artistIsLeft = ARTIST_LIST.test(leftClean) || !(leftClean.length >= 30 && rightClean.length < 30);
 
     artist = artistIsLeft ? leftClean : rightClean;
     titleRaw = artistIsLeft ? right : left;
@@ -140,6 +146,10 @@ export function extractMetadata(rawTitle: string, channelName: string, hint?: st
     // "Vaiavy Chila Garamaso" uploaded by a fan channel: the searched artist leads the title.
     artist = leading[1].trim();
     titleRaw = leading[2];
+  } else if (trailing) {
+    // "Ny Lasantsika. Mahaleo": the searched artist closes the title.
+    artist = trailing[2].trim();
+    titleRaw = trailing[1];
   } else {
     const by = raw.match(BY);
     if (by) {
@@ -150,8 +160,10 @@ export function extractMetadata(rawTitle: string, channelName: string, hint?: st
 
   const { rest, feats } = takeFeats(titleRaw);
   let title = clean(rest);
-  const live = LIVE.test(title);
-  if (live) title = title.replace(LIVE, '').trim();
+  // "Live @ Olympia" can sit on either side of the dash.
+  const live = LIVE.test(title) || LIVE.test(artist);
+  title = title.replace(LIVE, '').trim();
+  artist = artist.replace(LIVE, '').replace(FEAT_WORD, ', ');
   title = stripArtist(title, artist);
 
   artist = unshout(artist.replace(/\s+/g, ' ').replace(/[-–—]+$/g, '').trim());
