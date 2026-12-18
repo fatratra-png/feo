@@ -4,7 +4,7 @@ import { extractMetadata } from '../src/lib/metadata';
 import { diversify } from '../src/services/ai';
 import { config } from '../src/config';
 import { mainArtist } from '../src/services/library';
-import { aiPausedUntil, extractJson, orderModels } from '../src/services/llm';
+import { aiPausedUntil, chatJson, extractJson, orderModels } from '../src/services/llm';
 import { pickBestMatch } from '../src/services/youtube';
 import { parseRange } from '../src/routes';
 
@@ -28,6 +28,31 @@ describe('orderModels (adaptive routing)', () => {
   });
   it('tries hinted fast models first, then the mid tier, for interactive work', () => {
     expect(orderModels(models, 'fast', ['fast-a', 'fast-b'], ['mid'])).to.deep.equal(['fast-a', 'fast-b', 'mid', 'slow-reasoner']);
+  });
+});
+
+describe('chatJson', () => {
+  it('retries a model that refuses disabled reasoning with the lightest effort', async () => {
+    const saved = { ...config.ai };
+    const original = globalThis.fetch;
+    const bodies: any[] = [];
+    config.ai.apiKey = 'test-key';
+    config.ai.models = ['glm-test:free'];
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return bodies.length === 1
+        ? new Response('{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled."}}', { status: 400 })
+        : new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":1}' } }] }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const { data, model } = await chatJson<{ ok: number }>([{ role: 'user', content: 'hi' }], { budgetMs: 20_000 });
+      expect(data).to.deep.equal({ ok: 1 });
+      expect(model).to.equal('glm-test:free');
+      expect(bodies.map((b) => b.reasoning)).to.deep.equal([{ enabled: false }, { effort: 'low', exclude: true }]);
+    } finally {
+      globalThis.fetch = original;
+      Object.assign(config.ai, saved);
+    }
   });
 });
 

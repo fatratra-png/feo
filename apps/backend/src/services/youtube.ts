@@ -1,5 +1,6 @@
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { one, query } from '../db';
 import { TTLCache, limiter } from '../lib/cache';
 import { extractMetadata } from '../lib/metadata';
 import { Song, YT_ID } from '../lib/types';
@@ -10,6 +11,8 @@ const run = promisify(execFile);
 const ytLimit = limiter(6);
 
 const MIN = 60 * 1000;
+/** Songs a single search page must yield before we skip the second page. */
+const PAGE_SONGS = 15;
 const searchCache = new TTLCache<Song[]>(30 * MIN, 400);
 const mixCache = new TTLCache<Song[]>(60 * MIN, 300);
 const resolveCache = new TTLCache<Song | null>(7 * 24 * 60 * MIN, 3000);
@@ -128,15 +131,28 @@ export const youtube = {
     return searchCache.wrap(`${limit}:${norm(query)}`, async () => {
       // Over-fetch: the song filter typically drops 10–40 % of raw results.
       const want = Math.ceil(limit * 1.6);
-      let raw: RawEntry[];
+      // One InnerTube page (~20 videos, ~1 s) is enough once it holds 15 songs; a second costs ~2 s more.
+      const songsIn = (found: RawVideo[]) => found.filter((v) => toSong(fromInnertube(v), true, query)).length;
+      const enough = (found: RawVideo[]) => {
+        const n = songsIn(found);
+        // A page of compilations predicts another one: skip to the "official audio" retry below.
+        return found.length >= want || n >= Math.min(limit, PAGE_SONGS) || (found.length >= 10 && n < 3);
+      };
+      const songsOf = (raw: RawEntry[]) => raw.map((r) => toSong(r, true, query)).filter((s): s is Song => !!s);
+      let songs: Song[];
       try {
-        raw = (await innertube.search(query, want)).map(fromInnertube);
+        const raw = (await innertube.search(query, want, enough)).map(fromInnertube);
         if (!raw.length) throw new Error('no results');
+        songs = songsOf(raw);
+        // Genre/mood queries ("rnb soul hits") mostly return hour-long compilations: ask for tracks.
+        if (songs.length < Math.min(limit, 5) && !/official|audio/i.test(query)) {
+          songs.push(...songsOf((await innertube.search(`${query} official audio`, want, enough).catch(() => [])).map(fromInnertube)));
+        }
       } catch (err) {
         console.warn('[youtube] innertube search failed, using yt-dlp:', (err as Error).message);
-        raw = parseLines(await ytdlp(['--dump-json', '--flat-playlist', `ytsearch${want}:${query}`]));
+        songs = songsOf(parseLines(await ytdlp(['--dump-json', '--flat-playlist', `ytsearch${want}:${query}`])));
       }
-      return dedupe(raw.map((r) => toSong(r, true, query)).filter((s): s is Song => !!s)).slice(0, limit);
+      return dedupe(songs).slice(0, limit);
     });
   },
 
@@ -185,7 +201,7 @@ export const youtube = {
     if (fresh) streamCache.delete(videoId);
     // Fail fast while the block lasts: clients get 502 in milliseconds and switch to the embed.
     if (resolveFailedUntil > Date.now()) return null;
-    const cached = streamCache.get(videoId);
+    const cached = streamCache.get(videoId) ?? (fresh ? undefined : await readStoredUrl(videoId));
     if (cached) return cached;
     // A JS runtime lets yt-dlp solve YouTube's signature challenge. Without it,
     // it falls back to clients whose URLs are cut off after ~1 MB (HTTP 403).
@@ -198,6 +214,7 @@ export const youtube = {
           const expire = Number(new URL(out).searchParams.get('expire')) * 1000;
           const ttl = expire ? Math.max(MIN, expire - Date.now() - 10 * MIN) : 60 * MIN;
           streamCache.set(videoId, out, ttl);
+          storeUrl(videoId, out, ttl);
           return out;
         }
       } catch (err) {
@@ -209,6 +226,33 @@ export const youtube = {
     return null;
   },
 };
+
+/**
+ * Stream URLs also go to the DB: Render restarts (and free-tier sleeps) wipe the
+ * memory cache, and a yt-dlp lookup costs ~10 s. A URL bound to an old IP just
+ * answers 403, which the stream route already handles by resolving a fresh one.
+ */
+async function readStoredUrl(videoId: string): Promise<string | undefined> {
+  try {
+    const row = await one<{ value: { url: string }; ms: number }>(
+      `SELECT value, EXTRACT(EPOCH FROM expires_at - NOW()) * 1000 AS ms FROM ai_cache WHERE key = $1 AND expires_at > NOW()`,
+      [`stream:${videoId}`],
+    );
+    if (!row?.value?.url) return undefined;
+    streamCache.set(videoId, row.value.url, Number(row.ms));
+    return row.value.url;
+  } catch {
+    return undefined; // the DB is an optimisation here, never a reason to fail playback
+  }
+}
+
+function storeUrl(videoId: string, url: string, ttlMs: number) {
+  query(
+    `INSERT INTO ai_cache (key, value, expires_at) VALUES ($1, $2, NOW() + make_interval(secs => $3))
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, expires_at = EXCLUDED.expires_at`,
+    [`stream:${videoId}`, JSON.stringify({ url }), Math.round(ttlMs / 1000)],
+  ).catch(() => undefined);
+}
 
 export function pickBestMatch(candidates: Song[], title: string, artist: string): Song | null {
   if (!candidates.length) return null;

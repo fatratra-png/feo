@@ -1,10 +1,13 @@
 import { createApp } from './app';
 import { aiEnabled, config } from './config';
+import { query } from './db';
 import { migrate } from './migrate';
 import { warmStarters } from './services/ai';
 
 async function main() {
   await migrate();
+  // Expired cache rows (stream URLs, AI results) are never read again.
+  await query(`DELETE FROM ai_cache WHERE expires_at < NOW()`).catch(() => undefined);
 
   const app = createApp();
 

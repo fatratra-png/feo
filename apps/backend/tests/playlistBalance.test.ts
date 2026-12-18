@@ -1,7 +1,28 @@
 import { expect } from 'chai';
-import { balanceByGenre, interleave, matchGenre } from '../src/services/ai';
+import { balanceByGenre, fromPicks, interleave, matchGenre } from '../src/services/ai';
 
 const song = (n: number, genre?: string) => ({ id: `id${String(n).padStart(9, '0')}`, title: `T${n}`, artist: `A${n}`, duration: 200, genre });
+
+describe('fromPicks (the model can only choose listed songs)', () => {
+  const pool = [song(0), song(1), song(2)];
+
+  it('maps numbers to candidates in the order given, with their reason', () => {
+    const out = fromPicks(pool, [{ i: 2, reason: ' Même énergie ' }, { i: 0 }]);
+    expect(out.map((s) => s.title)).to.deep.equal(['T2', 'T0']);
+    expect(out[0].reason).to.equal('Même énergie');
+    expect(out[1]).to.not.have.property('reason');
+  });
+
+  it('drops invented, repeated, excluded and malformed picks', () => {
+    const out = fromPicks(pool, [{ i: 7 }, { i: -1 }, { i: 1.5 }, { i: 'x' }, null, '', { i: null }, { i: 1 }, { i: 1 }, { i: 0 }], new Set([song(0).id]));
+    expect(out.map((s) => s.title)).to.deep.equal(['T1']);
+  });
+
+  it('accepts bare numbers and ignores a non-array answer', () => {
+    expect(fromPicks(pool, [1, '2']).map((s) => s.title)).to.deep.equal(['T1', 'T2']);
+    expect(fromPicks(pool, { picks: 1 })).to.deep.equal([]);
+  });
+});
 
 describe('matchGenre', () => {
   it('matches loose spellings of a requested genre', () => {

@@ -28,7 +28,9 @@ const ytParam = z.object({ id: z.string().regex(YT_ID, 'identifiant YouTube inva
 
 export const router = Router();
 
-/** Resolving a stream URL takes ~5 s (yt-dlp): do it ahead for the songs most likely to be played. */
+/** Resolving a stream URL takes ~10 s (yt-dlp): do it ahead for the songs most likely to be played. */
+const WARM_COUNT = 3;
+
 function warmStreams(ids: string[]) {
   if (process.env.NODE_ENV === 'test') return;
   for (const id of ids) youtube.streamUrl(id).catch(() => null);
@@ -162,7 +164,7 @@ router.get('/search', authenticate, handler(async (req, res) => {
   const { q, limit } = z.object({ q: z.string().trim().max(150).default(''), limit: z.coerce.number().int().min(1).max(40).default(24) }).parse(req.query);
   const songs = q ? await youtube.search(q, limit) : [];
   res.json({ songs });
-  warmStreams(songs.slice(0, 1).map((s) => s.id));
+  warmStreams(songs.slice(0, WARM_COUNT).map((s) => s.id));
 }));
 
 const thumbCache = new TTLCache<{ type: string; body: Buffer }>(24 * 3600 * 1000, 600);
@@ -307,7 +309,7 @@ router.get('/mixes/:id', handler(async (req, res) => {
   const detail = await ai.mixDetail(req.userId!, id);
   if (!detail) throw new AppError(404, 'Ce mix a expiré, rafraîchis l’accueil');
   res.json(detail);
-  warmStreams(detail.songs.slice(0, 1).map((s) => s.id));
+  warmStreams(detail.songs.slice(0, WARM_COUNT).map((s) => s.id));
 }));
 
 /* ---------------- library ---------------- */
@@ -359,7 +361,7 @@ router.get('/playlists/:id', handler(async (req, res) => {
   const { id } = idParam.parse(req.params);
   const playlist = await playlists.get(req.userId!, id);
   res.json(playlist);
-  warmStreams(playlist.songs.slice(0, 1).map((s) => s.id));
+  warmStreams(playlist.songs.slice(0, WARM_COUNT).map((s) => s.id));
 }));
 
 router.patch('/playlists/:id', handler(async (req, res) => {

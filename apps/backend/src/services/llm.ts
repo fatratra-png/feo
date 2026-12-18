@@ -17,6 +17,9 @@ interface ChatOptions {
 }
 
 
+/** Models that refuse `reasoning: { enabled: false }` (GLM): they get the lightest effort instead. */
+const reasoningRequired = new Set<string>();
+
 /** Models that just failed (rate limit / outage) are skipped for a while. */
 const cooldownUntil = new Map<string, number>();
 const COOLDOWN_MS = 90_000;
@@ -81,7 +84,8 @@ async function runChain<T>(messages: ChatMessage[], opts: ChatOptions): Promise<
   const chain = orderModels(available.length ? available : config.ai.models, opts.priority ?? 'quality', fastHints, [config.ai.fallbackModel ?? '']);
   const errors: string[] = [];
 
-  for (const [i, model] of chain.entries()) {
+  for (let i = 0; i < chain.length; i++) {
+    const model = chain[i];
     const remaining = deadline - Date.now();
     if (remaining < 3000) break;
     // Leave time for the fallbacks: one slow model must not eat the whole budget.
@@ -104,13 +108,23 @@ async function runChain<T>(messages: ChatMessage[], opts: ChatOptions): Promise<
           // Curation needs no chain-of-thought. With reasoning on (even "low"),
           // these models randomly reason for 7k+ tokens (~90 s) before answering;
           // disabled, they answer reliably in 7–15 s.
-          reasoning: { enabled: false },
+          reasoning: reasoningRequired.has(model) ? { effort: 'low', exclude: true } : { enabled: false },
           response_format: { type: 'json_object' },
         }),
         signal: AbortSignal.timeout(slice),
       });
 
       if (!res.ok) {
+        if (res.status === 400 && !reasoningRequired.has(model)) {
+          const text = await res.text();
+          if (/reasoning is mandatory/i.test(text)) {
+            reasoningRequired.add(model);
+            i--; // same model again, with reasoning on
+            continue;
+          }
+          errors.push(`${model}: HTTP 400`);
+          continue;
+        }
         const reset = Number(res.headers.get('x-ratelimit-reset'));
         if (res.status === 429 && res.headers.get('x-ratelimit-remaining') === '0' && reset > Date.now()) {
           // Daily free-model quota is account-wide: pause every ":free" model until it resets,
@@ -121,6 +135,8 @@ async function runChain<T>(messages: ChatMessage[], opts: ChatOptions): Promise<
           continue;
         }
         if (res.status === 429 || res.status >= 500) cooldownUntil.set(model, Date.now() + COOLDOWN_MS);
+        // A model taken off OpenRouter answers 404 until the config changes: stop asking for an hour.
+        if (res.status === 404) cooldownUntil.set(model, Date.now() + 3_600_000);
         errors.push(`${model}: HTTP ${res.status}`);
         continue;
       }
