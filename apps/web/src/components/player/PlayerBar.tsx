@@ -30,7 +30,7 @@ export function PlayerBar() {
               {song.artist}
               {context && (
                 <>
-                  {' · '}
+                  {', '}
                   {context.href ? (
                     <Link to={context.href} className="hover:text-fg hover:underline">{context.label}</Link>
                   ) : (

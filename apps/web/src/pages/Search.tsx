@@ -124,7 +124,7 @@ export function Search() {
       <form
         role="search"
         onSubmit={(e) => { e.preventDefault(); mode === 'ai' || looksLikeDescription(input) ? runAi() : setParams(input.trim() ? { q: input.trim() } : {}); }}
-        className="sticky top-16 z-10 -mx-4 bg-gradient-to-b from-bg via-bg/95 to-transparent px-4 pt-1 pb-4 sm:-mx-8 sm:px-8 md:from-[#0c0c11] md:via-[#0c0c11]/95"
+        className="sticky top-16 z-10 -mx-4 bg-gradient-to-b from-bg via-bg/95 to-transparent px-4 pt-1 pb-4 sm:-mx-8 sm:px-8 md:from-surface md:via-surface/95"
       >
         <div className={cn('flex items-center gap-2 rounded-full border bg-surface-2 p-1.5 pl-4 transition', mode === 'ai' ? 'border-accent/70' : 'border-line-strong focus-within:border-fg-3')}>
           {mode === 'ai' ? <Sparkles className="size-5 shrink-0 text-accent-fg" aria-hidden /> : <SearchIcon className="size-5 shrink-0 text-fg-3" aria-hidden />}
@@ -219,13 +219,13 @@ export function Search() {
           {mode === 'ai' && aiData && (
             aiData.fallback ? (
               <p className="rounded-2xl border border-line-strong bg-fg/[0.04] p-4 text-sm text-fg-2">
-                {aiData.reason ?? 'L’IA est indisponible'} — voici les résultats d’une recherche classique.
+                {aiData.reason ?? 'L’IA est indisponible'}. Voici les résultats d’une recherche classique.
               </p>
             ) : aiData.interpretation ? (
               <div className="flex gap-3 rounded-2xl border border-accent/30 bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] p-4">
                 <Sparkles className="mt-0.5 size-5 shrink-0 text-accent-fg" aria-hidden />
                 <div>
-                  <p className="text-xs font-bold tracking-wide text-accent-fg uppercase">Ce que l'IA a compris</p>
+                  <p className="text-sm font-semibold text-accent-fg">Ce que l’IA a compris</p>
                   <p className="mt-1 text-sm text-fg">{aiData.interpretation}</p>
                 </div>
               </div>

@@ -30,10 +30,10 @@ function LegalPage({ title, children }: { title: string; children: React.ReactNo
         <div className="mt-8 space-y-8 leading-relaxed text-fg-2 [&_a]:font-semibold [&_a]:text-accent-fg [&_a]:underline [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-fg [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:text-fg [&_ul]:mb-3 [&_ul]:space-y-1.5">
           {children}
         </div>
-        <footer className="mt-12 border-t border-line-strong pt-6 text-sm text-fg-3">
-          Une question ? <a href={`mailto:${CONTACT}`} className="font-semibold text-accent-fg underline">{CONTACT}</a>
-          {' · '}<a href="/privacy" className="hover:text-fg">Confidentialité</a>
-          {' · '}<a href="/terms" className="hover:text-fg">Conditions d'utilisation</a>
+        <footer className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line-strong pt-6 text-sm text-fg-3">
+          <span>Une question ? <a href={`mailto:${CONTACT}`} className="font-semibold text-accent-fg underline">{CONTACT}</a></span>
+          <a href="/privacy" className="hover:text-fg">Confidentialité</a>
+          <a href="/terms" className="hover:text-fg">Conditions d’utilisation</a>
         </footer>
       </article>
     </div>

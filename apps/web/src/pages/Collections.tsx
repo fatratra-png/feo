@@ -118,7 +118,7 @@ export function PlaylistPage() {
         eyebrow={pl.aiPrompt ? <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" aria-hidden /> Playlist créée par l'IA</span> : 'Playlist'}
         title={pl.name}
         description={pl.description || (pl.aiPrompt ? `« ${pl.aiPrompt} »` : undefined)}
-        meta={`${pluralize(pl.songCount, 'titre')}${pl.duration ? ` · ${formatTotal(pl.duration)}` : ''} · modifiée ${relativeTime(pl.updatedAt)}`}
+        meta={`${pluralize(pl.songCount, 'titre')}${pl.duration ? `, ${formatTotal(pl.duration)}` : ''}, modifiée ${relativeTime(pl.updatedAt)}`}
         cover={<Mosaic ids={pl.coverIds} className="w-full" />}
         colorFrom={pl.coverIds[0]}
         actions={
@@ -211,7 +211,7 @@ export function LikedPage() {
       <CollectionHeader
         eyebrow="Collection"
         title="Titres likés"
-        meta={isLoading ? '…' : `${pluralize(songs.length, 'titre')}${songs.length ? ` · ${formatTotal(songs.reduce((n, s) => n + s.duration, 0))}` : ''}`}
+        meta={isLoading ? '…' : `${pluralize(songs.length, 'titre')}${songs.length ? `, ${formatTotal(songs.reduce((n, s) => n + s.duration, 0))}` : ''}`}
         cover={
           <div className="grid aspect-square w-full place-items-center rounded-xl bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent)_85%,#000),#2a1f5c)]">
             <Heart className="size-1/3 fill-white text-fg" aria-hidden />
@@ -255,7 +255,7 @@ export function MixPage() {
         eyebrow={isAi ? <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" aria-hidden /> Mix IA personnalisé</span> : id.startsWith('radio-') ? <span className="inline-flex items-center gap-1.5"><Radio className="size-3.5" aria-hidden /> Radio</span> : 'Mix'}
         title={title}
         description={subtitle}
-        meta={songs.length ? `${pluralize(songs.length, 'titre')} · ${formatTotal(songs.reduce((n, s) => n + s.duration, 0))}` : undefined}
+        meta={songs.length ? `${pluralize(songs.length, 'titre')}, ${formatTotal(songs.reduce((n, s) => n + s.duration, 0))}` : undefined}
         cover={<Mosaic ids={songs.slice(0, 4).map((s) => s.id)} className="w-full" />}
         colorFrom={songs[0]?.id}
         actions={

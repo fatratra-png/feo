@@ -26,7 +26,7 @@ export function Toaster() {
           {t.tone === 'success' ? (
             <Check className="size-4 shrink-0 text-accent" aria-hidden />
           ) : t.tone === 'error' ? (
-            <AlertCircle className="size-4 shrink-0 text-[#ff8a7a]" aria-hidden />
+            <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden />
           ) : (
             <Info className="size-4 shrink-0 opacity-70" aria-hidden />
           )}
