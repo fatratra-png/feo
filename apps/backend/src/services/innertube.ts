@@ -82,8 +82,8 @@ function fromPanelVideo(v: any): RawVideo | null {
 }
 
 export const innertube = {
-  /** Up to `want` raw video results (one or two pages). */
-  async search(query: string, want: number): Promise<RawVideo[]> {
+  /** Up to `want` raw video results: a second page (~2 s more) only when `enough` says the first falls short. */
+  async search(query: string, want: number, enough = (found: RawVideo[]) => found.length >= want): Promise<RawVideo[]> {
     let data = await call('search', { query, params: VIDEOS_ONLY });
     const out: RawVideo[] = [];
     for (let page = 0; page < 2; page++) {
@@ -92,7 +92,7 @@ export const innertube = {
         if (video) out.push(video);
       }
       const token = collect(data, 'continuationCommand')[0]?.token;
-      if (out.length >= want || !token) break;
+      if (enough(out) || !token) break;
       data = await call('search', { continuation: token });
     }
     return out.slice(0, want);

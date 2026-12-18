@@ -135,6 +135,14 @@ describe('youtube service on top of InnerTube', () => {
     expect(songs).to.deep.equal([{ id: 'aaaaaaaaaaa', title: 'Vololona', artist: 'Mahaleo', duration: 190 }]);
   });
 
+  it('search skips the second page when the first already holds enough songs', async () => {
+    const ids = 'abcdefghijklmnop'.split('').map((c) => c.repeat(11));
+    fake = fakeYouTube(() => searchPage(ids.map((id, i) => videoRenderer(id, `Artist ${i} - Song ${i}`, `Artist ${i}`, '3:00')), 'TOKEN-2'));
+    const songs = await youtube.search('unit-test one page', 24);
+    expect(songs).to.have.length(16);
+    expect(fake.calls).to.have.length(1);
+  });
+
   it('mix leaves out the seed video', async () => {
     fake = fakeYouTube(() => mixPage([
       panelVideo('ddddddddddd', 'Seed - Song', 'Seed', '3:00'),

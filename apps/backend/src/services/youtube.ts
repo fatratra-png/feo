@@ -11,6 +11,8 @@ const run = promisify(execFile);
 const ytLimit = limiter(6);
 
 const MIN = 60 * 1000;
+/** Songs a single search page must yield before we skip the second page. */
+const PAGE_SONGS = 15;
 const searchCache = new TTLCache<Song[]>(30 * MIN, 400);
 const mixCache = new TTLCache<Song[]>(60 * MIN, 300);
 const resolveCache = new TTLCache<Song | null>(7 * 24 * 60 * MIN, 3000);
@@ -129,9 +131,12 @@ export const youtube = {
     return searchCache.wrap(`${limit}:${norm(query)}`, async () => {
       // Over-fetch: the song filter typically drops 10–40 % of raw results.
       const want = Math.ceil(limit * 1.6);
+      // One InnerTube page (~20 videos, ~1 s) is enough once it holds 15 songs; a second costs ~2 s more.
+      const songsIn = (found: RawVideo[]) => found.filter((v) => toSong(fromInnertube(v), true, query)).length;
+      const enough = (found: RawVideo[]) => found.length >= want || songsIn(found) >= Math.min(limit, PAGE_SONGS);
       let raw: RawEntry[];
       try {
-        raw = (await innertube.search(query, want)).map(fromInnertube);
+        raw = (await innertube.search(query, want, enough)).map(fromInnertube);
         if (!raw.length) throw new Error('no results');
       } catch (err) {
         console.warn('[youtube] innertube search failed, using yt-dlp:', (err as Error).message);
