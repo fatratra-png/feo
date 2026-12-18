@@ -75,7 +75,7 @@ async function playMix(mix: Mix) {
 }
 
 export function HomeScreen({ navigation }: any) {
-  const { c, name } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
   const qc = useQueryClient();
@@ -102,14 +102,14 @@ export function HomeScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={c.fg2} />} contentContainerStyle={{ paddingBottom: 24 }}>
-        <LinearGradient colors={[name === 'dark' ? '#4a3d0c' : '#fbe58a', c.bg]} style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12 }}>
+        <LinearGradient colors={[c.surface2, c.bg]} style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Logo size={28} />
             <Press onPress={() => setAccount(true)} accessibilityRole="button" accessibilityLabel="Compte et thème" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
               <T size={15} weight="900" tone="onAccent">{user?.displayName?.[0]?.toUpperCase() ?? '?'}</T>
             </Press>
           </View>
-          <T size={30} style={[font.display, { marginTop: 22 }]} accessibilityRole="header">{greeting()}, {user?.displayName.split(' ')[0]}</T>
+          <T size={42} style={[font.display, { marginTop: 22 }]} accessibilityRole="header">{greeting()}, {user?.displayName.split(' ')[0]}</T>
           <T tone="fg2" size={14} style={{ marginTop: 4 }}>{isNew ? 'Lance quelques titres : FEO apprend tes goûts.' : 'Que veux-tu écouter aujourd’hui ?'}</T>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, backgroundColor: c.surface, borderRadius: radius.full, paddingLeft: 16, paddingRight: 4, height: 50 }}>

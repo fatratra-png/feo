@@ -34,7 +34,7 @@ export function T({ tone = 'fg', size = 15, weight, style, ...rest }: TextProps 
 export function Logo({ size = 30 }: { size?: number }) {
   const { c, name } = useTheme();
   return (
-    <Text accessibilityRole="header" style={{ fontSize: size, ...font.display, color: name === 'dark' ? c.accent : c.fg }}>
+    <Text accessibilityRole="header" style={{ fontSize: size, ...font.logo, color: name === 'dark' ? c.accent : c.fg }}>
       FEO<Text style={{ color: c.accent }}>.</Text>
     </Text>
   );
@@ -201,7 +201,7 @@ export function EmptyState({ icon, title, body, action }: { icon: IconName; titl
   const { c } = useTheme();
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}>
-      <View style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: c.overlay, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+      <View style={{ width: 64, height: 64, backgroundColor: c.overlay, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
         <Ionicons name={icon} size={28} color={c.accentFg} />
       </View>
       <T size={19} style={[font.title, { textAlign: 'center' }]}>{title}</T>

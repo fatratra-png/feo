@@ -37,12 +37,13 @@ export function CollectionHeader({
   const { c, name } = useTheme();
   const insets = useSafeAreaInsets();
   const hue = seed === undefined ? null : hueFor(seed);
-  const top = hue === null ? (name === 'dark' ? '#5b4a0f' : '#fbe58a') : name === 'dark' ? `hsl(${hue}, 40%, 32%)` : `hsl(${hue}, 60%, 84%)`;
+  // A quiet tint of the cover, not a wash.
+  const top = hue === null ? c.surface2 : name === 'dark' ? `hsl(${hue}, 18%, 12%)` : `hsl(${hue}, 25%, 88%)`;
   return (
     <LinearGradient colors={[top, c.bg]} locations={[0, 0.95]} style={{ paddingTop: insets.top + 56, paddingHorizontal: 16, paddingBottom: 8 }}>
       {cover ? <View style={{ alignSelf: 'center', width: 210, marginBottom: 20 }}>{cover}</View> : null}
-      <T size={12} weight="800" style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>{eyebrow}</T>
-      <T size={30} style={[font.display, { marginTop: 6 }]} accessibilityRole="header">{title}</T>
+      <T size={13} weight="700" tone="fg2">{eyebrow}</T>
+      <T size={44} style={[font.display, { marginTop: 6 }]} accessibilityRole="header">{title}</T>
       {description ? <T tone="fg2" size={14} style={{ marginTop: 6 }}>{description}</T> : null}
       {meta ? <T size={13} weight="600" style={{ marginTop: 6 }}>{meta}</T> : null}
       {actions ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 }}>{actions}</View> : null}
