@@ -1,5 +1,6 @@
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { one, query } from '../db';
 import { TTLCache, limiter } from '../lib/cache';
 import { extractMetadata } from '../lib/metadata';
 import { Song, YT_ID } from '../lib/types';
@@ -185,7 +186,7 @@ export const youtube = {
     if (fresh) streamCache.delete(videoId);
     // Fail fast while the block lasts: clients get 502 in milliseconds and switch to the embed.
     if (resolveFailedUntil > Date.now()) return null;
-    const cached = streamCache.get(videoId);
+    const cached = streamCache.get(videoId) ?? (fresh ? undefined : await readStoredUrl(videoId));
     if (cached) return cached;
     // A JS runtime lets yt-dlp solve YouTube's signature challenge. Without it,
     // it falls back to clients whose URLs are cut off after ~1 MB (HTTP 403).
@@ -198,6 +199,7 @@ export const youtube = {
           const expire = Number(new URL(out).searchParams.get('expire')) * 1000;
           const ttl = expire ? Math.max(MIN, expire - Date.now() - 10 * MIN) : 60 * MIN;
           streamCache.set(videoId, out, ttl);
+          storeUrl(videoId, out, ttl);
           return out;
         }
       } catch (err) {
@@ -209,6 +211,33 @@ export const youtube = {
     return null;
   },
 };
+
+/**
+ * Stream URLs also go to the DB: Render restarts (and free-tier sleeps) wipe the
+ * memory cache, and a yt-dlp lookup costs ~10 s. A URL bound to an old IP just
+ * answers 403, which the stream route already handles by resolving a fresh one.
+ */
+async function readStoredUrl(videoId: string): Promise<string | undefined> {
+  try {
+    const row = await one<{ value: { url: string }; ms: number }>(
+      `SELECT value, EXTRACT(EPOCH FROM expires_at - NOW()) * 1000 AS ms FROM ai_cache WHERE key = $1 AND expires_at > NOW()`,
+      [`stream:${videoId}`],
+    );
+    if (!row?.value?.url) return undefined;
+    streamCache.set(videoId, row.value.url, Number(row.ms));
+    return row.value.url;
+  } catch {
+    return undefined; // the DB is an optimisation here, never a reason to fail playback
+  }
+}
+
+function storeUrl(videoId: string, url: string, ttlMs: number) {
+  query(
+    `INSERT INTO ai_cache (key, value, expires_at) VALUES ($1, $2, NOW() + make_interval(secs => $3))
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, expires_at = EXCLUDED.expires_at`,
+    [`stream:${videoId}`, JSON.stringify({ url }), Math.round(ttlMs / 1000)],
+  ).catch(() => undefined);
+}
 
 export function pickBestMatch(candidates: Song[], title: string, artist: string): Song | null {
   if (!candidates.length) return null;
