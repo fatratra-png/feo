@@ -255,23 +255,54 @@ h1.font-display { font-weight: 200; }
   }
 }
 
-/* ---------- Landing page motion (off under prefers-reduced-motion) ---------- */
+/* ---------- Landing page motion ----------
+   Everything is visible by default: the hidden starting states live inside
+   the keyframes (fill-mode both) or under html.js, and reduced motion drops
+   them all. html.intro (set once per session by the head script) holds the
+   hero back until the logo intro has cleared. */
 @keyframes landing-intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes landing-logo-in { 0% { opacity: 0; transform: scale(0.8); letter-spacing: 0.2em; } 60% { opacity: 1; transform: scale(1.04); letter-spacing: 0; } 100% { transform: scale(1); } }
 @keyframes landing-dot-beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.9); } 70% { transform: scale(0.9); } }
-@keyframes landing-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes hero-word { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes hero-dot { 0% { opacity: 0; transform: translateY(-60%) scale(0.4); } 60% { opacity: 1; transform: translateY(4%) scale(1.15); } 100% { opacity: 1; transform: none; } }
+@keyframes print-rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes print-veil { from { opacity: 1; } to { opacity: 0; } }
+@keyframes print-light { 0% { opacity: 0; transform: translateY(-100%); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+@keyframes plate-drift { from { transform: translateY(-4%) scale(1.08); } to { transform: translateY(4%) scale(1.08); } }
 
-.landing-intro { animation: landing-intro-out 450ms ease-in 1400ms forwards; }
-.landing-intro-logo { animation: landing-logo-in 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+:root { --intro: 0ms; --ease-print: cubic-bezier(0.2, 0.8, 0.2, 1); }
+.intro { --intro: 1500ms; }
+.landing-intro { display: none; }
+.intro .landing-intro { display: grid; animation: landing-intro-out 450ms ease-in 1400ms forwards; }
+.landing-intro-logo { animation: landing-logo-in 800ms var(--ease-print) both; }
 .landing-intro-logo .dot { display: inline-block; animation: landing-dot-beat 600ms ease-in-out 700ms 2; }
-.landing-rise { animation: landing-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms ease-out, transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.reveal.is-in { opacity: 1; transform: none; }
+
+.hero-in { animation: hero-rise 800ms var(--ease-print) both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+/* Each word rises out of its own line, as if from behind a mask. */
+.hero-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.04em; }
+.hero-word { display: inline-block; animation: hero-word 1000ms var(--ease-print) both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+.hero-dot { display: inline-block; animation: hero-dot 600ms var(--ease-print) both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+.print { animation: print-rise 1100ms var(--ease-print) both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+.print-veil { opacity: 0; animation: print-veil 1800ms ease-out both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+.print-light { opacity: 0; animation: print-light 1500ms ease-in-out both; animation-delay: calc(var(--intro) + var(--d, 0ms)); }
+
+.js .reveal .reveal-item, .js .reveal:not(:has(.reveal-item)) { opacity: 0; transform: translateY(28px); transition: opacity 700ms ease-out, transform 900ms var(--ease-print); transition-delay: var(--d, 0ms); }
+.js .reveal.is-in .reveal-item, .js .reveal.is-in:not(:has(.reveal-item)) { opacity: 1; transform: none; }
+.figure { font-weight: 200; line-height: 0.8; }
+
+/* The screenshots drift slowly through their frame as the page scrolls. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate img { animation: plate-drift linear both; animation-timeline: view(); }
+  }
+}
 /* The prerendered landing (dist/index.html) only shows to signed-out visitors of "/". */
 .hide-landing #root > [data-landing] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-intro { display: none; }
-  .landing-rise, .landing-intro-logo, .landing-intro-logo .dot { animation: none; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .intro .landing-intro { display: none; }
+  .hero-in, .hero-word, .hero-dot, .print, .print-veil, .print-light, .landing-intro-logo, .landing-intro-logo .dot { animation: none; }
+  .print-veil, .print-light { display: none; }
+  .js .reveal .reveal-item, .js .reveal:not(:has(.reveal-item)) { opacity: 1; transform: none; transition: none; }
 }

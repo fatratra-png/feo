@@ -126,7 +126,7 @@ export function Search() {
         onSubmit={(e) => { e.preventDefault(); mode === 'ai' || looksLikeDescription(input) ? runAi() : setParams(input.trim() ? { q: input.trim() } : {}); }}
         className="sticky top-16 z-10 -mx-4 bg-gradient-to-b from-bg via-bg/95 to-transparent px-4 pt-1 pb-4 sm:-mx-8 sm:px-8 md:from-surface md:via-surface/95"
       >
-        <div className={cn('flex items-center gap-2 rounded-full border bg-surface-2 p-1.5 pl-4 transition', mode === 'ai' ? 'border-accent/70' : 'border-line-strong focus-within:border-fg-3')}>
+        <div className={cn('flex items-center gap-2 border bg-surface-2 p-1.5 pl-4 transition', mode === 'ai' ? 'border-accent/70' : 'border-line-strong focus-within:border-fg-3')}>
           {mode === 'ai' ? <Sparkles className="size-5 shrink-0 text-accent-fg" aria-hidden /> : <SearchIcon className="size-5 shrink-0 text-fg-3" aria-hidden />}
           <label htmlFor="search-input" className="sr-only">Rechercher</label>
           <input
@@ -175,7 +175,7 @@ export function Search() {
               />
               <div className="flex flex-wrap gap-2">
                 {history.map((h) => (
-                  <button key={h} onClick={() => setParams({ q: h })} className="inline-flex items-center gap-2 rounded-full bg-fg/[0.06] px-4 py-2 text-sm font-medium hover:bg-fg/[0.1]">
+                  <button key={h} onClick={() => setParams({ q: h })} className="inline-flex items-center gap-2 bg-fg/[0.06] px-4 py-2 text-sm font-medium hover:bg-fg/[0.1]">
                     <Clock className="size-3.5 text-fg-3" aria-hidden /> {h}
                   </button>
                 ))}
@@ -202,7 +202,7 @@ export function Search() {
       ) : active.isLoading ? (
         <div className="pt-2">
           {mode === 'ai' && (
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-fg/[0.06] px-4 py-2 text-sm text-fg-2">
+            <p className="mb-4 inline-flex items-center gap-2 bg-fg/[0.06] px-4 py-2 text-sm text-fg-2">
               <Sparkles className="size-4 animate-pulse text-accent-fg" aria-hidden /> L'IA réfléchit à ta description…
             </p>
           )}

@@ -72,7 +72,7 @@ export function Library() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setParams(t.id === 'playlists' ? {} : { tab: t.id }, { replace: true })}
-            className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-colors', tab === t.id ? 'bg-fg text-bg' : 'bg-fg/[0.07] text-fg hover:bg-fg/[0.12]')}
+            className={cn('px-4 py-2 text-sm font-semibold transition-colors', tab === t.id ? 'bg-fg text-bg' : 'bg-fg/[0.07] text-fg hover:bg-fg/[0.12]')}
           >
             {t.label}
           </button>

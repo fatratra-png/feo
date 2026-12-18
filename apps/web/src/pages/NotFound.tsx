@@ -25,13 +25,13 @@ export function NotFound() {
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             to="/"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition hover:brightness-105 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 bg-accent px-6 py-3 font-semibold text-on-accent transition hover:brightness-105 sm:w-auto"
           >
             <Home className="size-5" aria-hidden /> Retour à l'accueil
           </Link>
           <Link
             to="/search"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 py-3 font-semibold text-fg transition hover:bg-surface-2 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 border border-line-strong px-6 py-3 font-semibold text-fg transition hover:bg-surface-2 sm:w-auto"
           >
             <Compass className="size-5" aria-hidden /> Chercher un titre
           </Link>

@@ -23,7 +23,7 @@ function AiPromptBar() {
     <div className="mt-6 w-full max-w-2xl">
       <form
         onSubmit={(e) => { e.preventDefault(); go(prompt); }}
-        className="group flex items-center gap-2 rounded-full border border-line-strong bg-surface/80 p-1.5 pl-5 backdrop-blur-xl transition focus-within:border-accent/70"
+        className="group flex items-center gap-2 border border-line-strong bg-surface/80 p-1.5 pl-5 backdrop-blur-xl transition focus-within:border-accent/70"
       >
         <Sparkles className="size-5 shrink-0 text-accent-fg" aria-hidden />
         <label htmlFor="home-prompt" className="sr-only">Décris ce que tu veux écouter</label>
@@ -41,7 +41,7 @@ function AiPromptBar() {
       </form>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
         {PROMPTS.map((p) => (
-          <button key={p} onClick={() => go(p)} className="shrink-0 rounded-full border border-line-strong bg-fg/[0.04] px-3.5 py-1.5 text-[13px] font-medium text-fg-2 transition hover:border-accent/60 hover:text-fg">
+          <button key={p} onClick={() => go(p)} className="shrink-0 border border-line-strong bg-fg/[0.04] px-3.5 py-1.5 text-[13px] font-medium text-fg-2 transition hover:border-accent/60 hover:text-fg">
             {p}
           </button>
         ))}
@@ -221,7 +221,7 @@ export function Home() {
                     <button
                       key={a.name}
                       onClick={() => navigate(`/search?q=${encodeURIComponent(a.name)}`)}
-                      className="rounded-full border border-line-strong bg-fg/[0.04] px-4 py-2 text-sm font-semibold transition hover:border-accent/60 hover:bg-fg/[0.08]"
+                      className="border border-line-strong bg-fg/[0.04] px-4 py-2 text-sm font-semibold transition hover:border-accent/60 hover:bg-fg/[0.08]"
                     >
                       {a.name}
                     </button>
