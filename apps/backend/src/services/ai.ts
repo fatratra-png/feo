@@ -22,18 +22,22 @@ interface Suggestion {
 
 const resolveLimit = limiter(6);
 
-/** Turns AI "title/artist" suggestions into real, playable YouTube songs. */
-async function resolveSuggestions(items: Suggestion[], exclude: Set<string>, avoid: string[] = []): Promise<CuratedSong[]> {
+/**
+ * Turns AI "title/artist" suggestions into real, playable YouTube songs. The
+ * video's own title/artist is kept: when the match is wrong, the label must not
+ * pretend otherwise.
+ */
+async function resolveSuggestions(items: Tagged<Suggestion>[], exclude: Set<string>, avoid: string[] = []): Promise<Tagged<CuratedSong>[]> {
   const avoidSet = new Set(avoid.map((a) => a.toLowerCase()));
   const valid = items.filter((s) => s && typeof s.title === 'string' && typeof s.artist === 'string').slice(0, 30);
   const resolved = await Promise.all(
     valid.map((s) =>
       resolveLimit(() => youtube.resolve(s.title, s.artist)).then((song) =>
-        song ? { ...song, title: s.title.trim().slice(0, 120), artist: s.artist.trim().slice(0, 80), reason: s.reason } : null,
+        song ? { ...song, reason: typeof s.reason === 'string' ? s.reason.slice(0, 80) : undefined, genre: s.genre } : null,
       ),
     ),
   );
-  const out: CuratedSong[] = [];
+  const out: Tagged<CuratedSong>[] = [];
   const seen = new Set(exclude);
   for (const song of resolved) {
     if (!song || seen.has(song.id) || !isSongLike(song)) continue;
@@ -59,6 +63,58 @@ export function diversify<T extends Song>(songs: T[], perArtist = 2): T[] {
 const describe = (s: Song) => `"${s.title}" — ${s.artist}`;
 
 /* ------------------------------------------------------------------ */
+/* Grounding: the model picks from real songs instead of naming them.  */
+/* Free models invent most Malagasy titles (5 of 15 existed in a test); */
+/* a numbered list of real YouTube songs leaves nothing to invent.      */
+/* ------------------------------------------------------------------ */
+
+type Tagged<T> = T & { genre?: string };
+
+/** The candidate list shown to the model, with each song's genre when known. */
+const numbered = (songs: Tagged<Song>[]) => songs.map((s, i) => `${i}. ${describe(s)}${s.genre ? ` [${s.genre}]` : ''}`).join('\n');
+
+const PICK_FORMAT = '{"i":12,"reason":"raison courte en français, max 6 mots"} où "i" est le numéro d\'un titre de la liste';
+
+interface Pick {
+  i: number;
+  reason?: string;
+}
+
+/** Maps the model's picks back to candidates; unknown, repeated or excluded numbers are dropped. */
+export function fromPicks<T extends Song>(candidates: T[], picks: unknown, exclude: Set<string> = new Set()): (T & { reason?: string })[] {
+  const seen = new Set(exclude);
+  const out: (T & { reason?: string })[] = [];
+  for (const p of Array.isArray(picks) ? picks : []) {
+    const raw = p && typeof p === 'object' ? (p as Pick).i : p;
+    // Models sometimes quote numbers; null or "" must not become index 0.
+    const i = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
+    const song = Number.isInteger(i) ? candidates[i] : undefined;
+    if (!song || seen.has(song.id)) continue;
+    seen.add(song.id);
+    const reason = typeof (p as Pick)?.reason === 'string' ? (p as Pick).reason!.trim().slice(0, 80) : '';
+    out.push(reason ? { ...song, reason } : { ...song });
+  }
+  return out;
+}
+
+/** Interleaves lists (one per source) so no single source dominates the start. */
+function roundRobin<T extends Song>(lists: T[][], exclude: Set<string> = new Set()): T[] {
+  const seen = new Set(exclude);
+  const out: T[] = [];
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) {
+    for (const list of lists) {
+      const s = list[i];
+      if (s && !seen.has(s.id)) {
+        seen.add(s.id);
+        out.push(s);
+      }
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
 /* Radio: keeps the music going when the queue runs out                */
 /* ------------------------------------------------------------------ */
 
@@ -68,14 +124,14 @@ export interface RadioResult {
   model?: string;
 }
 
-async function radioFromMix(seeds: Song[], exclude: Set<string>, taste: Taste, count: number): Promise<RadioResult> {
-  const mixes = await Promise.all(seeds.slice(0, 2).map((s) => youtube.mix(s.id, 25)));
-  // Interleave both mixes so the radio follows the overall session, not just the last song.
-  const merged: Song[] = [];
-  for (let i = 0; i < 30; i++) for (const m of mixes) if (m[i]) merged.push(m[i]);
+/** Real candidates: YouTube's mixes of the last songs (and, for the AI, of a favourite). */
+async function radioPool(seeds: Song[], exclude: Set<string>, taste: Taste, withFavourite: boolean): Promise<Song[]> {
+  const favourite = withFavourite ? taste.topSongs.find((t) => !seeds.some((s) => s.id === t.id)) : undefined;
+  const sources = [...seeds.slice(0, 2), ...(favourite ? [favourite] : [])];
+  const mixes = await Promise.all(sources.map((s) => youtube.mix(s.id, 25)));
   const avoid = new Set(taste.avoidArtists.map((a) => a.toLowerCase()));
-  const filtered = merged.filter((s) => !exclude.has(s.id) && !avoid.has(mainArtist(s.artist).toLowerCase()));
-  return { songs: diversify(filtered, 2).slice(0, count), source: 'mix' };
+  // Interleaved so the radio follows the overall session, not just the last song.
+  return diversify(roundRobin(mixes, exclude).filter((s) => !avoid.has(mainArtist(s.artist).toLowerCase())), 2);
 }
 
 /** AI radio picks per seed song: the free tier allows ~50 AI calls a day, don't repeat them. */
@@ -90,42 +146,50 @@ export async function radio(
   const count = Math.min(opts.count ?? 10, 25);
   const taste = await tasteProfile(userId);
   const exclude = new Set([...excludeIds, ...seeds.map((s) => s.id), ...taste.recentIds.slice(0, 30)]);
+  const smart = Boolean(opts.smart && seeds.length);
 
-  if (opts.smart && seeds.length) {
-    const cacheKey = `${userId}:${seeds.slice(0, 2).map((s) => s.id).join(',')}`;
+  const cacheKey = `${userId}:${seeds.slice(0, 2).map((s) => s.id).join(',')}`;
+  if (smart) {
     const cached = radioCache.get(cacheKey);
-    if (cached) {
-      const fresh = cached.songs.filter((s) => !exclude.has(s.id));
-      if (fresh.length >= 3) return { songs: fresh.slice(0, count), source: 'ai', model: cached.model };
-    }
-    try {
-      const { data, model } = await chatJson<{ songs: Suggestion[] }>(
-        [
-          { role: 'system', content: SYSTEM },
-          {
-            role: 'user',
-            content: `L'utilisateur écoute en ce moment (du plus récent au plus ancien) :
+    const fresh = cached?.songs.filter((s) => !exclude.has(s.id)) ?? [];
+    if (cached && fresh.length >= 3) return { songs: fresh.slice(0, count), source: 'ai', model: cached.model };
+  }
+
+  const pool = await radioPool(seeds, exclude, taste, smart);
+  const fromMix: RadioResult = { songs: pool.slice(0, count), source: 'mix' };
+  if (!smart || pool.length <= count) return fromMix;
+
+  const candidates = pool.slice(0, 45);
+  try {
+    const { data, model } = await chatJson<{ picks: Pick[] }>(
+      [
+        { role: 'system', content: SYSTEM },
+        {
+          role: 'user',
+          content: `L'utilisateur écoute en ce moment (du plus récent au plus ancien) :
 ${seeds.slice(0, 5).map(describe).join('\n')}
 
 Ses artistes préférés : ${taste.topArtists.map((a) => a.name).join(', ') || 'inconnus'}
 Artistes qu'il zappe souvent (à éviter) : ${taste.avoidArtists.join(', ') || 'aucun'}
 
-Propose ${count + 6} chansons à enchaîner pour prolonger cette session de façon fluide : même énergie et même univers, avec environ 30 % de découvertes moins connues. N'inclus aucune des chansons ci-dessus.
-Format : {"songs":[{"title":"...","artist":"...","reason":"raison courte en français (max 8 mots)"}]}`,
-          },
-        ],
-        { budgetMs: 40_000, temperature: 0.8, priority: 'fast' },
-      );
-      const songs = diversify(await resolveSuggestions(data.songs ?? [], exclude, taste.avoidArtists));
-      if (songs.length >= 3) {
-        radioCache.set(cacheKey, { songs, model });
-        return { songs: songs.slice(0, count), source: 'ai', model };
-      }
-    } catch (err) {
-      console.warn('[ai] radio fell back to YouTube mix:', (err as Error).message);
+Titres disponibles (tous réels et jouables) :
+${numbered(candidates)}
+
+Choisis ${count} titres de cette liste pour prolonger la session de façon fluide : même énergie et même univers, avec environ 30 % de découvertes. Écarte ce qui casse l'ambiance (autre genre, reprise douteuse, version live médiocre). Ordonne-les pour l'écoute.
+Format : {"picks":[${PICK_FORMAT}]}`,
+        },
+      ],
+      { budgetMs: 25_000, temperature: 0.5, maxTokens: 1200, priority: 'fast' },
+    );
+    const songs = fromPicks(candidates, data.picks);
+    if (songs.length >= 3) {
+      radioCache.set(cacheKey, { songs, model });
+      return { songs: songs.slice(0, count), source: 'ai', model };
     }
+  } catch (err) {
+    console.warn('[ai] radio fell back to YouTube mix:', (err as Error).message);
   }
-  return radioFromMix(seeds, exclude, taste, count);
+  return fromMix;
 }
 
 /* ------------------------------------------------------------------ */
@@ -166,8 +230,6 @@ export async function playlistFromPrompt(userId: string, prompt: string, count =
 export interface PlaylistBrief {
   genres?: { name: string; share?: number; query?: string }[];
 }
-
-type Tagged<T> = T & { genre?: string };
 
 const normGenre = (g: string) => g.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -224,65 +286,89 @@ export function interleave<T>(base: T[], extra: T[]): T[] {
   return out;
 }
 
+/** Real candidates per requested genre: a YouTube search for it, plus the mixes of the AI's surest songs. */
+async function playlistPool(genres: NonNullable<PlaylistBrief['genres']>, seeds: Tagged<Suggestion>[]): Promise<Tagged<Song>[]> {
+  const names = genres.map((g) => g.name);
+  const [searches, resolved] = await Promise.all([
+    Promise.all(genres.map((g) => youtube.search(g.query || `${g.name} music`, 20).catch(() => [] as Song[]))),
+    resolveSuggestions(seeds.slice(0, 6), new Set()),
+  ]);
+  const seedSongs = resolved.map((s) => ({ ...s, genre: matchGenre(s.genre, names) ?? undefined }));
+  const mixes = await Promise.all(seedSongs.slice(0, 3).map((s) => youtube.mix(s.id, 15).then((m) => m.map((x) => ({ ...x, genre: s.genre })))));
+  const tagged = searches.map((list, k) => list.map((x) => ({ ...x, genre: names[k] })));
+  const strip = ({ reason: _r, ...song }: Tagged<CuratedSong>) => song;
+  return diversify(roundRobin<Tagged<Song>>([seedSongs.map(strip), ...tagged, ...mixes]), 2).slice(0, 70);
+}
+
 async function playlistWithAi(userId: string, prompt: string, count: number): Promise<GeneratedPlaylist> {
   const taste = await tasteProfile(userId);
-  const { data, model } = await chatJson<{ name: string; description: string; brief?: PlaylistBrief; songs: Tagged<Suggestion>[] }>(
+  // 1. Understand the request: genres, how to find each on YouTube, a few songs the model is sure of.
+  const { data: plan, model: planModel } = await chatJson<{ name?: string; description?: string; brief?: PlaylistBrief; seeds?: Tagged<Suggestion>[] }>(
     [
       { role: 'system', content: SYSTEM },
       {
         role: 'user',
-        content: `Crée une playlist pour cette demande : « ${prompt} »
+        content: `Demande de playlist : « ${prompt} »
+Artistes que l'utilisateur aime (à n'utiliser que si cela colle à la demande) : ${taste.topArtists.map((a) => a.name).join(', ') || 'inconnus'}.
 
-Contexte (à n'utiliser que si cela colle à la demande) — artistes que l'utilisateur aime : ${taste.topArtists.map((a) => a.name).join(', ') || 'inconnus'}.
-
-Étapes :
-1. Analyse la demande dans "brief" : liste chaque genre ou style explicitement demandé, avec sa part (parts égales si rien n'est précisé) et une requête YouTube courte qui trouve ce genre (ex. "salegy malagasy"). Si aucun genre n'est nommé, déduis 1 à 2 styles de l'ambiance.
-2. Donne ${count + 6} chansons qui respectent ces parts, chacune avec son "genre" (un des noms du brief). Aucune chanson hors brief.
-3. Ordonne-les pour une écoute agréable (montée en énergie progressive si c'est pertinent), en alternant les genres.
-
-Format : {"name":"titre accrocheur, max 40 caractères","description":"une phrase en français","brief":{"genres":[{"name":"salegy","share":0.5,"query":"salegy malagasy"}]},"songs":[{"title":"...","artist":"...","genre":"salegy","reason":"max 8 mots"}]}`,
+1. "brief" : chaque genre ou style explicitement demandé, avec sa part (parts égales si rien n'est précisé) et une requête YouTube courte qui trouve des chansons de ce genre (ex. "salegy malagasy"). Si aucun genre n'est nommé, déduis 1 à 2 styles de l'ambiance.
+2. "seeds" : 4 à 6 chansons très connues de ces genres dont tu es certain qu'elles existent, chacune avec son "genre" (un des noms du brief).
+Format : {"name":"titre accrocheur, max 40 caractères","description":"une phrase en français","brief":{"genres":[{"name":"salegy","share":0.5,"query":"salegy malagasy"}]},"seeds":[{"title":"...","artist":"...","genre":"salegy"}]}`,
       },
     ],
-    { budgetMs: 75_000, temperature: 0.6, maxTokens: 4000, priority: 'fast' },
+    { budgetMs: 30_000, temperature: 0.4, maxTokens: 900, priority: 'fast' },
   );
-  const brief: PlaylistBrief = data.brief ?? {};
-  const suggestions = data.songs ?? [];
-  const resolved = await resolveSuggestions(suggestions, new Set());
-  // resolveSuggestions keeps the AI's title/artist: use them to recover each song's genre tag.
-  const genreOf = new Map(suggestions.map((s) => [`${s.title?.trim().slice(0, 120)}|${s.artist?.trim().slice(0, 80)}`, s.genre]));
-  const tagged = diversify(resolved, 2).map((s) => ({ ...s, genre: genreOf.get(`${s.title}|${s.artist}`) }));
-  const { picks, missing, spare } = balanceByGenre(tagged, brief, count);
-  let songs: CuratedSong[] = picks.map(({ genre: _genre, ...s }) => s);
+  const genres = (plan.brief?.genres ?? []).filter((g) => g?.name).slice(0, 4);
+  const brief: PlaylistBrief = { genres: genres.length ? genres : [{ name: prompt.slice(0, 40), query: prompt }] };
+  const pool = await playlistPool(brief.genres!, plan.seeds ?? []);
+  if (pool.length < 3) return playlistWithoutAi(prompt, count);
 
-  // Top up each under-represented genre from its own sources: the YouTube mix of
-  // the verified songs of that genre, or a YouTube search for it. Never from the
-  // other genres, which is what made niche genres disappear before.
-  const seen = new Set(songs.map((s) => s.id));
-  const topUps: CuratedSong[] = [];
+  // 2. Choose and order among real songs. If this call fails, the pool itself is a fair playlist.
+  let chosen: Tagged<CuratedSong>[] = pool;
+  let model = planModel;
+  try {
+    const shares = brief.genres!.map((g) => `${g.name}${g.share ? ` ${Math.round(g.share * 100)} %` : ''}`).join(', ');
+    const res = await chatJson<{ picks: Pick[] }>(
+      [
+        { role: 'system', content: SYSTEM },
+        {
+          role: 'user',
+          content: `Demande de playlist : « ${prompt} »
+Genres et parts : ${shares}
+
+Titres disponibles (tous réels et jouables), avec leur genre :
+${numbered(pool)}
+
+Choisis ${count} titres de cette liste qui collent le mieux à la demande, en respectant les parts de chaque genre. Écarte ceux qui ne correspondent pas (autre genre, autre ambiance, reprise douteuse). Ordonne-les pour une écoute agréable (montée en énergie si c'est pertinent), en alternant les genres.
+Format : {"picks":[${PICK_FORMAT}]}`,
+        },
+      ],
+      { budgetMs: 30_000, temperature: 0.4, maxTokens: 1500, priority: 'fast' },
+    );
+    const picked = fromPicks(pool, res.data.picks);
+    if (picked.length >= 3) {
+      chosen = picked;
+      model = res.model;
+    }
+  } catch (err) {
+    console.warn('[ai] playlist pick failed, using the candidates as they are:', (err as Error).message);
+  }
+
+  // The requested genre mix is enforced here, not left to the model.
+  const { picks, missing, spare } = balanceByGenre(chosen, brief, count);
+  const seen = new Set(picks.map((s) => s.id));
+  const fills: Tagged<CuratedSong>[] = [];
   for (const [name, lack] of missing) {
-    const own = picks.filter((s) => matchGenre(s.genre, [name]));
-    const query = brief.genres?.find((g) => g.name === name)?.query || `${name} music`;
-    const pools = own.length
-      ? await Promise.all(own.slice(0, 2).map((s) => youtube.mix(s.id, 15)))
-      : [await youtube.search(query, 15).catch(() => [] as Song[])];
-    const extra = diversify(pools.flat().filter((s) => !seen.has(s.id)), 2).slice(0, lack);
+    const extra = pool.filter((s) => !seen.has(s.id) && matchGenre(s.genre, [name])).slice(0, lack);
     for (const s of extra) seen.add(s.id);
-    topUps.push(...extra.map((s) => ({ ...s, reason: `Pour la touche ${name}` })));
+    fills.push(...extra.map((s) => ({ ...s, reason: `Pour la touche ${name}` })));
   }
-  songs = interleave(songs, topUps);
-  if (songs.length < count) songs.push(...spare.filter((s) => !seen.has(s.id)).map(({ genre: _genre, ...s }) => s));
-  if (songs.length >= 3 && songs.length < count) {
-    // Still short (the AI named songs that don't exist): same-vibe YouTube mixes.
-    const mixes = await Promise.all(songs.slice(0, 3).map((s) => youtube.mix(s.id, 15)));
-    const extra = diversify(mixes.flat().filter((s) => !seen.has(s.id) && (seen.add(s.id), true)), 2)
-      .map((s) => ({ ...s, reason: 'Dans la même ambiance' }));
-    songs = [...songs, ...extra];
-  }
-  songs = diversify(songs, 2).slice(0, count);
+  let songs: Tagged<CuratedSong>[] = interleave(picks, fills);
+  if (songs.length < count) songs.push(...[...spare, ...pool].filter((s) => !seen.has(s.id) && (seen.add(s.id), true)));
   return {
-    name: (data.name || prompt).slice(0, 60),
-    description: (data.description || '').slice(0, 240),
-    songs,
+    name: (plan.name || prompt).slice(0, 60),
+    description: (plan.description || '').slice(0, 240),
+    songs: songs.slice(0, count).map(({ genre: _genre, ...s }) => s),
     model,
   };
 }
@@ -380,8 +466,23 @@ async function fallbackMixes(taste: Taste): Promise<Mix[]> {
   return [...mixes, ...starters.filter((m) => m.coverIds.length > 0)];
 }
 
+/** Real candidates for the home mixes: YouTube's mixes of favourites by different artists. */
+async function homePool(taste: Taste): Promise<Song[]> {
+  const seeds: Song[] = [];
+  for (const song of taste.topSongs) {
+    if (!seeds.some((s) => mainArtist(s.artist).toLowerCase() === mainArtist(song.artist).toLowerCase())) seeds.push(song);
+    if (seeds.length >= 4) break;
+  }
+  const mixes = await Promise.all(seeds.map((s) => youtube.mix(s.id, 25)));
+  const avoid = new Set(taste.avoidArtists.map((a) => a.toLowerCase()));
+  const pool = roundRobin(mixes, new Set(taste.topSongs.map((s) => s.id))).filter((s) => !avoid.has(mainArtist(s.artist).toLowerCase()));
+  return diversify(pool, 3).slice(0, 80);
+}
+
 async function generateAiMixes(userId: string, taste: Taste): Promise<Mix[]> {
-  const { data } = await chatJson<{ mixes: { title: string; subtitle: string; songs: Suggestion[] }[] }>(
+  const pool = await homePool(taste);
+  if (pool.length < 16) throw new Error('not enough candidates for home mixes');
+  const { data } = await chatJson<{ mixes: { title: string; subtitle: string; picks: Pick[] }[] }>(
     [
       { role: 'system', content: SYSTEM },
       {
@@ -391,23 +492,27 @@ async function generateAiMixes(userId: string, taste: Taste): Promise<Mix[]> {
 - Titres favoris : ${taste.topSongs.slice(0, 8).map(describe).join(' ; ')}
 - À éviter : ${taste.avoidArtists.join(', ') || 'rien'}
 
-Crée 4 mix personnalisés et distincts :
-1. « Dans ta lignée » : ses goûts actuels, sans répéter ses titres favoris.
-2. Une découverte : artistes qu'il ne connaît probablement pas mais qu'il aimerait.
+Titres disponibles (tous réels et jouables) :
+${numbered(pool)}
+
+Avec ces titres uniquement, crée 4 mix personnalisés et distincts :
+1. « Dans ta lignée » : au plus près de ses goûts actuels.
+2. Une découverte : des artistes absents de ses favoris qu'il aimerait.
 3. Un mix d'ambiance adapté à ses goûts (ex. calme, soirée, motivation).
-4. Un voyage dans le temps ou dans un autre pays, relié à ses goûts.
-Chaque mix : titre court et créatif en français (max 28 caractères), sous-titre d'une phrase, 10 chansons.
-Format : {"mixes":[{"title":"...","subtitle":"...","songs":[{"title":"...","artist":"...","reason":"max 8 mots"}]}]}`,
+4. Un mix libre et cohérent avec ce qui reste (un pays, une époque, une énergie).
+Chaque mix : titre court et créatif en français (max 28 caractères), sous-titre d'une phrase, 10 titres. Un titre ne figure que dans un seul mix.
+Format : {"mixes":[{"title":"...","subtitle":"...","picks":[${PICK_FORMAT}]}]}`,
       },
     ],
-    { budgetMs: 120_000, temperature: 0.9, maxTokens: 6000 },
+    { budgetMs: 90_000, temperature: 0.8, maxTokens: 2500 },
   );
 
-  const exclude = new Set(taste.topSongs.map((s) => s.id));
+  const used = new Set<string>();
   const mixes: Mix[] = [];
   for (const [i, m] of (data.mixes ?? []).slice(0, 4).entries()) {
-    const songs = diversify(await resolveSuggestions(m.songs ?? [], exclude, taste.avoidArtists));
+    const songs = fromPicks(pool, m?.picks, used);
     if (songs.length < 4) continue;
+    for (const s of songs) used.add(s.id);
     mixes.push({ id: `ai-${i}`, title: (m.title || 'Mix').slice(0, 40), subtitle: (m.subtitle || '').slice(0, 140), kind: 'ai', coverIds: songs.slice(0, 4).map((s) => s.id), songs });
   }
   return mixes;
