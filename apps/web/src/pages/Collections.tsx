@@ -213,8 +213,8 @@ export function LikedPage() {
         title="Titres likés"
         meta={isLoading ? '…' : `${pluralize(songs.length, 'titre')}${songs.length ? `, ${formatTotal(songs.reduce((n, s) => n + s.duration, 0))}` : ''}`}
         cover={
-          <div className="grid aspect-square w-full place-items-center rounded-xl bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent)_85%,#000),#2a1f5c)]">
-            <Heart className="size-1/3 fill-white text-fg" aria-hidden />
+          <div className="grid aspect-square w-full place-items-center rounded-xl bg-accent">
+            <Heart className="size-1/3 fill-on-accent text-on-accent" aria-hidden />
           </div>
         }
         actions={songs.length ? <PlayActions songs={songs} context={context} /> : undefined}

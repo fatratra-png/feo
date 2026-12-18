@@ -81,7 +81,7 @@ function OAuthButtons({ providers }: { providers: AuthProviders | null }) {
           <a
             key={p}
             href={api.auth.oauthStartUrl(p)}
-            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line-strong font-semibold transition hover:bg-fg/[0.06]"
+            className="flex h-12 w-full items-center justify-center gap-3 border border-line-strong font-semibold transition hover:bg-fg/[0.06]"
           >
             {p === 'google' ? <GoogleLogo /> : <GitHubLogo />}
             Continuer avec {PROVIDER_LABEL[p]}

@@ -59,7 +59,7 @@ export function MediaCard({
 }
 
 const Badge = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-on-accent">{children}</span>
+  <span className="inline-flex items-center gap-1 bg-accent px-2 py-0.5 text-[11px] font-bold text-on-accent">{children}</span>
 );
 
 export function MixCard({ mix, onPlay, playing }: { mix: Mix; onPlay: () => void; playing: boolean }) {

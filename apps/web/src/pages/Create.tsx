@@ -115,7 +115,7 @@ export function Create() {
               className="w-full resize-none bg-transparent px-4 pt-3 text-lg outline-none placeholder:text-fg-3"
             />
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1">
-              <div className="flex items-center gap-1 rounded-full bg-fg/[0.06] p-1" role="radiogroup" aria-label="Nombre de titres">
+              <div className="flex items-center gap-1 bg-fg/[0.06] p-1" role="radiogroup" aria-label="Nombre de titres">
                 {[10, 20, 30].map((n) => (
                   <button
                     key={n}
@@ -123,7 +123,7 @@ export function Create() {
                     role="radio"
                     aria-checked={count === n}
                     onClick={() => setCount(n)}
-                    className={cn('rounded-full px-3 py-1.5 text-xs font-bold transition-colors', count === n ? 'bg-fg text-bg' : 'text-fg-2 hover:text-fg')}
+                    className={cn('px-3 py-1.5 text-xs font-bold transition-colors', count === n ? 'bg-fg text-bg' : 'text-fg-2 hover:text-fg')}
                   >
                     {n} titres
                   </button>
@@ -139,7 +139,7 @@ export function Create() {
         {!result && !generate.isPending && (
           <div className="mt-5 flex max-w-3xl flex-wrap gap-2">
             {IDEAS.map((idea) => (
-              <button key={idea} onClick={() => { setPrompt(idea); submit(idea); }} className="rounded-full border border-line-strong bg-fg/[0.04] px-3.5 py-2 text-sm text-fg-2 transition hover:border-accent/60 hover:text-fg">
+              <button key={idea} onClick={() => { setPrompt(idea); submit(idea); }} className="border border-line-strong bg-fg/[0.04] px-3.5 py-2 text-sm text-fg-2 transition hover:border-accent/60 hover:text-fg">
                 {idea}
               </button>
             ))}

@@ -39,7 +39,7 @@ export const SongRow = memo(function SongRow({
       onDragEnd={onDragEnd}
       onDoubleClick={onPlay}
       className={cn(
-        'group relative grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl px-2 py-1.5 transition-colors sm:grid-cols-[2rem_auto_1fr_auto_auto] sm:px-3',
+        'group relative grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-line px-2 py-2 transition-colors sm:grid-cols-[2rem_auto_1fr_auto_auto] sm:px-3',
         active ? 'bg-fg/[0.07]' : 'hover:bg-fg/[0.045]',
         dragOver && 'ring-1 ring-accent/60',
       )}

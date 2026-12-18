@@ -11,14 +11,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
 }
 
-/* Flat buttons: filled yellow (primary) or outlined (secondary); subtle scale on hover/press. */
+/* Square buttons: filled yellow (primary) or outlined (secondary), set in the display capitals; ghost stays in the text face. */
 const variants: Record<Variant, string> = {
   primary: 'press bg-accent text-on-accent hover:brightness-105',
-  secondary: 'press border border-line-strong text-fg hover:border-fg',
+  secondary: 'press border border-fg/60 text-fg hover:border-fg hover:bg-fg/[0.05]',
   ghost: 'text-fg-2 hover:text-fg hover:bg-fg/[0.07] active:scale-[0.97]',
   danger: 'press bg-danger text-white',
 };
-const sizes = { sm: 'h-9 px-3.5 text-sm gap-1.5', md: 'h-11 px-5 text-sm gap-2', lg: 'h-12 px-6 text-base gap-2' };
+const sizes = { sm: 'h-9 px-3.5 gap-1.5', md: 'h-11 px-5 gap-2', lg: 'h-12 px-6 gap-2' };
+const textSizes = { sm: 'text-sm font-bold', md: 'text-sm font-bold', lg: 'text-base font-bold' };
+const displaySizes = { sm: 'font-display text-base', md: 'font-display text-lg', lg: 'font-display text-xl' };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', loading, icon, className, children, disabled, ...rest },
@@ -30,9 +32,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex select-none items-center justify-center rounded-full font-bold transition-[background-color,color,transform] duration-150 disabled:opacity-50',
+        'inline-flex select-none items-center justify-center transition-[background-color,border-color,color,transform] duration-150 disabled:opacity-50',
         variants[variant],
         sizes[size],
+        variant === 'ghost' ? textSizes[size] : displaySizes[size],
         className,
       )}
       {...rest}

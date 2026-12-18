@@ -34,7 +34,7 @@ export function Toaster() {
           {t.action && (
             <button
               onClick={() => { t.action!.run(); dismiss(t.id); }}
-              className="rounded-full px-3 py-1.5 text-sm font-bold underline-offset-2 hover:bg-bg/10 hover:underline"
+              className="px-3 py-1.5 text-sm font-bold underline-offset-2 hover:bg-bg/10 hover:underline"
             >
               {t.action.label}
             </button>

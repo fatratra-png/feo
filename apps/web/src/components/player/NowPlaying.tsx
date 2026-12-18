@@ -39,7 +39,7 @@ function QueuePanel() {
       <div className="mb-2 flex items-center justify-between px-2">
         <p className="text-sm font-semibold text-fg-3">À suivre ({upcoming.length})</p>
         {upcoming.length > 0 && (
-          <button onClick={clearUpcoming} className="rounded-full px-2 py-1 text-xs font-semibold text-fg-2 hover:bg-fg/8 hover:text-fg">
+          <button onClick={clearUpcoming} className="px-2 py-1 text-xs font-semibold text-fg-2 hover:bg-fg/8 hover:text-fg">
             Vider
           </button>
         )}
@@ -148,7 +148,7 @@ export function NowPlaying() {
               </div>
 
               {song.reason && (
-                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-3 py-1.5 text-xs font-medium text-fg-2">
+                <p className="mt-3 inline-flex items-center gap-1.5 bg-fg/8 px-3 py-1.5 text-xs font-medium text-fg-2">
                   <Sparkles className="size-3.5 text-accent-fg" aria-hidden /> Choisi par l'IA : {song.reason}
                 </p>
               )}

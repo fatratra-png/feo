@@ -16,7 +16,7 @@ export function PlayerBar() {
   return (
     <>
       {/* Desktop */}
-      <div role="region" aria-label="Lecteur" className="fixed inset-x-0 bottom-0 z-40 hidden h-[80px] grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-4 bg-bg px-4 md:grid">
+      <div role="region" aria-label="Lecteur" className="fixed inset-x-0 bottom-0 z-40 hidden h-[80px] grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-4 border-t border-line-strong bg-bg px-4 md:grid">
         <div className="flex min-w-0 items-center gap-3">
           <button onClick={() => open('about')} aria-label="Ouvrir le lecteur plein écran" className="group relative">
             <Cover id={song.id} className="size-14" rounded="rounded-md" />
