@@ -14,7 +14,8 @@ export function CollectionHeader({
   colorFrom,
   actions,
 }: {
-  eyebrow: ReactNode;
+  /** A fact about the collection (its kind, who made it); omit rather than restate the title. */
+  eyebrow?: ReactNode;
   title: string;
   description?: ReactNode;
   meta?: ReactNode;
@@ -34,8 +35,8 @@ export function CollectionHeader({
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-end">
           {cover && <div className="w-48 shrink-0 animate-fade-up overflow-hidden rounded-md sm:w-52 lg:w-56">{cover}</div>}
           <div className={`min-w-0 flex-1 ${cover ? 'text-center sm:text-left' : 'w-full'}`}>
-            <p className="text-sm font-bold">{eyebrow}</p>
-            <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-balance sm:text-6xl lg:text-7xl">{title}</h1>
+            {eyebrow && <p className="mb-2 text-sm font-bold">{eyebrow}</p>}
+            <h1 className="font-display text-4xl font-black tracking-tight text-balance sm:text-6xl lg:text-7xl">{title}</h1>
             {description && <p className="mt-3 max-w-2xl text-sm text-fg-2 text-pretty">{description}</p>}
             {meta && <p className="mt-2 text-sm font-semibold">{meta}</p>}
           </div>

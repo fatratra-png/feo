@@ -32,9 +32,9 @@ function useReveal() {
 
 function Footer() {
   return (
-    <footer className="border-t border-line-strong px-5 py-8 text-center text-sm text-fg-3">
-      <a href="/privacy" className="hover:text-fg">Confidentialité</a>{' · '}
-      <a href="/terms" className="hover:text-fg">Conditions d'utilisation</a>{' · '}
+    <footer className="flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-line-strong px-5 py-8 text-sm text-fg-3">
+      <a href="/privacy" className="hover:text-fg">Confidentialité</a>
+      <a href="/terms" className="hover:text-fg">Conditions d’utilisation</a>
       <a href="mailto:nyfatratrar@gmail.com" className="hover:text-fg">Contact</a>
     </footer>
   );
@@ -55,7 +55,7 @@ export function Landing() {
   }, []);
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-bg text-fg">
+    <div className="min-h-dvh bg-bg text-fg">
       {intro && (
         <div className="landing-intro fixed inset-0 z-50 grid place-items-center bg-bg" aria-hidden>
           <Logo className="landing-intro-logo text-7xl sm:text-8xl" />
@@ -74,7 +74,7 @@ export function Landing() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-20 lg:grid-cols-2 lg:pt-20">
           <div className="landing-rise">
-            <p className="mb-4 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-bold tracking-wide text-accent-fg uppercase">Gratuit · Web, Android, iPhone</p>
+            <p className="mb-4 inline-block rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-fg">Gratuit, sur le web, Android et iPhone</p>
             <h1 className="font-display text-6xl leading-[0.95] font-extrabold tracking-tight sm:text-7xl">Henoy ara<span className="text-accent">.</span></h1>
             <p className="mt-6 max-w-md text-lg text-fg-2">
               Toute la musique, de Madagascar et d'ailleurs, avec une IA qui compose tes playlists et garde la musique en route.
@@ -85,8 +85,8 @@ export function Landing() {
             </div>
           </div>
           <div className="landing-rise relative [animation-delay:150ms]">
-            <div className="landing-glow absolute inset-8 rounded-full bg-accent/40 blur-3xl" aria-hidden />
-            <img src="/assets/landing/banner.webp" alt="FEO sur ordinateur et sur téléphone" width={1800} height={825} className="landing-float relative w-full rounded-2xl border border-line-strong" fetchPriority="high" />
+            <div className="absolute inset-8 rounded-full bg-accent/30 blur-3xl" aria-hidden />
+            <img src="/assets/landing/banner.webp" alt="FEO sur ordinateur et sur téléphone" width={1800} height={825} className="relative w-full rounded-2xl border border-line-strong" fetchPriority="high" />
           </div>
         </section>
 

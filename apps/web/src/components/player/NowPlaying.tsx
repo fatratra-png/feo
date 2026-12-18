@@ -24,7 +24,7 @@ function QueuePanel() {
     <div className="flex h-full flex-col">
       {current && (
         <div className="mb-4">
-          <p className="mb-2 px-2 text-xs font-bold tracking-wide text-fg-3 uppercase">En cours</p>
+          <p className="mb-2 px-2 text-sm font-semibold text-fg-3">En cours</p>
           <div className="flex items-center gap-3 rounded-xl bg-fg/[0.07] p-2">
             <Cover id={current.id} className="size-11" rounded="rounded-md" />
             <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ function QueuePanel() {
       )}
 
       <div className="mb-2 flex items-center justify-between px-2">
-        <p className="text-xs font-bold tracking-wide text-fg-3 uppercase">À suivre · {upcoming.length}</p>
+        <p className="text-sm font-semibold text-fg-3">À suivre ({upcoming.length})</p>
         {upcoming.length > 0 && (
           <button onClick={clearUpcoming} className="rounded-full px-2 py-1 text-xs font-semibold text-fg-2 hover:bg-fg/8 hover:text-fg">
             Vider
@@ -57,7 +57,7 @@ function QueuePanel() {
                   <p className="truncate text-xs text-fg-2">
                     {item.from === 'radio' && <Radio className="mr-1 inline size-3 text-accent-fg" aria-label="Radio" />}
                     {item.artist}
-                    {item.reason && <span className="text-fg-3"> · {item.reason}</span>}
+                    {item.reason && <span className="block truncate text-fg-3">{item.reason}</span>}
                   </p>
                 </div>
               </button>
@@ -108,7 +108,7 @@ export function NowPlaying() {
       {/* Ambient background from the cover */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <img src={coverUrl(song.id)} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-3xl saturate-150" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--accent)_35%,transparent),transparent_60%),linear-gradient(to_bottom,rgb(8_8_12/0.35),rgb(8_8_12/0.92))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--accent)_35%,transparent),transparent_60%),linear-gradient(to_bottom,color-mix(in_oklab,var(--bg)_35%,transparent),color-mix(in_oklab,var(--bg)_92%,transparent))]" />
       </div>
 
       <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
@@ -118,7 +118,7 @@ export function NowPlaying() {
             <X className="hidden size-5 md:block" />
           </IconButton>
           <div className="min-w-0 text-center">
-            <p className="text-[11px] font-bold tracking-wider text-fg/60 uppercase">En lecture depuis</p>
+            <p className="text-xs font-semibold text-fg/70">En lecture depuis</p>
             <p className="truncate text-sm font-semibold">
               {context?.href ? <Link to={context.href} onClick={close} className="hover:underline">{context.label}</Link> : context?.label ?? 'Ta sélection'}
             </p>

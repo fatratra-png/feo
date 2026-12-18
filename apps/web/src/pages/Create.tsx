@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { Check, RefreshCw, Save, Shuffle, Sparkles, Wand2 } from 'lucide-react';
+import { Check, RefreshCw, Save, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CreatePlaylistDialog } from '../components/layout/PlaylistDialogs';
@@ -94,11 +94,8 @@ export function Create() {
   return (
     <div className="animate-fade-in">
       <section className="relative -mt-16 overflow-hidden px-4 pt-24 pb-8 sm:px-8 sm:pt-28">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_0%,color-mix(in_oklab,var(--accent)_40%,transparent),transparent_60%),radial-gradient(ellipse_at_90%_30%,rgb(236_72_153/0.16),transparent_50%)]" aria-hidden />
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-fg/[0.08] px-3 py-1 text-xs font-bold tracking-wide text-fg uppercase">
-          <Wand2 className="size-3.5 text-accent-fg" aria-hidden /> Studio IA
-        </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_0%,color-mix(in_oklab,var(--accent)_40%,transparent),transparent_60%)]" aria-hidden />
+        <h1 className="max-w-3xl font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
           Décris un moment, <span className="text-accent-fg transition-colors duration-700">l'IA en fait une playlist.</span>
         </h1>
         <p className="mt-3 max-w-xl text-fg-2">Une ambiance, une époque, un pays, une activité… Plus tu es précis, meilleure est la sélection.</p>
@@ -169,11 +166,11 @@ export function Create() {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
               <Mosaic ids={result.songs.slice(0, 4).map((s) => s.id)} className="w-40 sm:w-44" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold tracking-wide text-accent-fg uppercase">{result.model === 'fallback' ? 'Sélection' : 'Proposition de l’IA'}</p>
+                <p className="text-sm font-semibold text-accent-fg">{result.model === 'fallback' ? 'Sélection' : 'Proposition de l’IA'}</p>
                 <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{result.name}</h2>
                 {result.description && <p className="mt-2 text-sm text-fg-2">{result.description}</p>}
                 <p className="mt-2 text-sm text-fg-3">
-                  {pluralize(result.songs.length, 'titre')} · {formatTotal(result.songs.reduce((n, s) => n + s.duration, 0))}
+                  {pluralize(result.songs.length, 'titre')}, {formatTotal(result.songs.reduce((n, s) => n + s.duration, 0))}
                 </p>
               </div>
             </div>

@@ -150,7 +150,7 @@ export function MiniProgress() {
   useEffect(() => { setPct(duration ? (position / duration) * 100 : 0); }, [position, duration]);
   return (
     <div className="absolute inset-x-3 bottom-0 h-[3px] overflow-hidden rounded-full bg-fg/15" aria-hidden>
-      <div className="h-full rounded-full bg-accent transition-[width] duration-300 ease-linear" style={{ width: `${pct}%` }} />
+      <div className="h-full origin-left rounded-full bg-accent transition-transform duration-300 ease-linear" style={{ transform: `scaleX(${pct / 100})` }} />
     </div>
   );
 }

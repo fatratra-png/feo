@@ -66,7 +66,7 @@ function LibraryItem({ to, active, playing, index, cover, title, subtitle }: {
             active ? 'scale-y-100' : 'scale-y-0',
           )}
         />
-        <span className="shrink-0 transition-transform duration-300 ease-out-soft group-hover:scale-[1.04]">{cover}</span>
+        <span className="shrink-0">{cover}</span>
         <span className="min-w-0 flex-1">
           <span className={cn('block truncate text-sm font-semibold transition-colors', playing !== null && 'text-accent-fg')}>{title}</span>
           <span className="block truncate text-xs text-fg-3">{subtitle}</span>
@@ -123,14 +123,11 @@ function Sidebar({ onCreate }: { onCreate: () => void }) {
                 {({ isActive }) => (
                   <>
                     <Icon
-                      className={cn(
-                        'size-[22px] transition-transform duration-300 ease-out-soft group-hover:scale-110 group-active:scale-95',
-                        to === '/create' && 'group-hover:rotate-12',
-                      )}
+                      className="size-[22px]"
                       strokeWidth={isActive ? 2.5 : 2}
                       aria-hidden
                     />
-                    <span className="transition-transform duration-300 ease-out-soft group-hover:translate-x-0.5">{label}</span>
+                    <span>{label}</span>
                   </>
                 )}
               </NavLink>
@@ -144,7 +141,7 @@ function Sidebar({ onCreate }: { onCreate: () => void }) {
           <Link to="/library" onMouseEnter={() => prefetchPath('/library')} className="flex items-center gap-2 text-[15px] font-bold text-fg-2 transition-colors hover:text-fg">
             <Library className="size-5" aria-hidden /> Ta bibliothèque
           </Link>
-          <IconButton label="Nouvelle playlist" size="sm" onClick={onCreate} className="transition-transform duration-300 ease-out-soft hover:rotate-90">
+          <IconButton label="Nouvelle playlist" size="sm" onClick={onCreate}>
             <Plus className="size-5" />
           </IconButton>
         </div>
@@ -181,7 +178,7 @@ function Sidebar({ onCreate }: { onCreate: () => void }) {
               playing={playingState(`/playlist/${p.id}`)}
               cover={<Mosaic ids={p.coverIds} className="size-11" rounded="rounded-lg" />}
               title={p.name}
-              subtitle={`${p.aiPrompt ? 'IA · ' : ''}${pluralize(p.songCount, 'titre')}`}
+              subtitle={`${pluralize(p.songCount, 'titre')}${p.aiPrompt ? ', créée par l’IA' : ''}`}
             />
           ))}
           {playlists && playlists.length === 0 && (

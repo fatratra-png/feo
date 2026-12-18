@@ -14,7 +14,7 @@ function HoverPlay({ playing, onClick, label }: { playing: boolean; onClick: (e:
       aria-label={label}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(e); }}
       className={cn(
-        'absolute right-2 bottom-2 grid size-12 place-items-center rounded-full bg-accent text-on-accent transition-all duration-200 hover:scale-105',
+        'absolute right-2 bottom-2 grid size-12 place-items-center rounded-full bg-accent text-on-accent transition-[opacity,transform] duration-200 hover:scale-105',
         playing ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
       )}
     >
@@ -88,7 +88,7 @@ export function PlaylistCard({ playlist, onPlay, playing }: { playlist: Playlist
       to={`/playlist/${playlist.id}`}
       cover={<Mosaic ids={playlist.coverIds} className="w-full" rounded="rounded-md" />}
       title={playlist.name}
-      subtitle={playlist.aiPrompt ? `Créée par l'IA · ${pluralize(playlist.songCount, 'titre')}` : pluralize(playlist.songCount, 'titre')}
+      subtitle={playlist.aiPrompt ? `Créée par l’IA, ${pluralize(playlist.songCount, 'titre')}` : pluralize(playlist.songCount, 'titre')}
       onPlay={playlist.songCount ? onPlay : undefined}
       playing={playing}
       badge={playlist.aiPrompt ? <Badge><Sparkles className="size-3" aria-hidden /> IA</Badge> : undefined}

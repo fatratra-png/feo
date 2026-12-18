@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Headphones, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CollectionHeader, SectionTitle } from '../components/layout/CollectionHeader';
@@ -118,7 +118,6 @@ export function Home() {
   return (
     <div className="animate-fade-in">
       <CollectionHeader
-        eyebrow={<span className="inline-flex items-center gap-1.5"><Headphones className="size-3.5" aria-hidden /> Henoy ara</span>}
         title={`${greeting()}, ${firstName}`}
         description={isNew ? 'Lance quelques titres : FEO apprend tes goûts et l’IA compose des mix rien que pour toi.' : 'Que veux-tu écouter aujourd’hui ?'}
         colorFrom={currentId}
